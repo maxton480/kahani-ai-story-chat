@@ -272,6 +272,24 @@ Roleplay Rules:
 - Allow normal fictional drama, suspense, and PG-13 romance naturally without breaking character.`;
   }
 
+  function extractReplyText(data) {
+    const msg = data?.choices?.[0]?.message;
+    if (!msg) return "";
+    if (typeof msg.content === "string" && msg.content.trim()) {
+      // Strip <think>...</think> blocks if a reasoning model includes them inline
+      const cleaned = msg.content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      return cleaned || msg.content.trim();
+    }
+    if (Array.isArray(msg.content)) {
+      const joined = msg.content
+        .map((p) => (typeof p === "string" ? p : p?.text || ""))
+        .join("")
+        .trim();
+      if (joined) return joined;
+    }
+    return "";
+  }
+
   async function callAI(history, story) {
     const messages = [
       { role: "system", content: buildSystemPrompt(story) },
@@ -285,46 +303,50 @@ Roleplay Rules:
 
     // Option 1: Production Cloudflare Worker Proxy (hides API key)
     if (settings.proxyUrl?.trim()) {
-      const res = await fetch(settings.proxyUrl.trim(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages }),
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Proxy error (${res.status}): ${errText.slice(0, 120)}`);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(settings.proxyUrl.trim(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Proxy error (${res.status}): ${errText.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        const reply = extractReplyText(data);
+        if (reply) return reply;
       }
-      const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (!reply) throw new Error("Empty reply from proxy.");
-      return reply;
+      throw new Error("Empty reply from proxy. Ek baar retry karo.");
     }
 
     // Option 2: Direct OpenRouter Key (for quick local testing)
     if (settings.apiKey?.trim()) {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${settings.apiKey.trim()}`,
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "Kahani AI Story Chat",
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.85,
-          max_tokens: 320,
-        }),
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`API error (${res.status}): ${errText.slice(0, 120)}`);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${settings.apiKey.trim()}`,
+            "HTTP-Referer": window.location.origin,
+            "X-Title": "Kahani AI Story Chat",
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0.85,
+            max_tokens: 900,
+          }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`API error (${res.status}): ${errText.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        const reply = extractReplyText(data);
+        if (reply) return reply;
       }
-      const data = await res.json();
-      const reply = data?.choices?.[0]?.message?.content?.trim();
-      if (!reply) throw new Error("Empty reply from API.");
-      return reply;
+      throw new Error("Empty reply from API. Ek baar retry karo.");
     }
 
     // Option 3: Built-in Demo Mode (instant preview without API key)

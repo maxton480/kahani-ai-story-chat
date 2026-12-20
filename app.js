@@ -1,5 +1,6 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
+  const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
   const DAILY_FREE_LIMIT = 15;
   const AD_REWARD_COUNT = 5;
 
@@ -64,18 +65,26 @@
   // State
   let settings = loadJSON(STORAGE_KEYS.settings, {
     language: "Hinglish",
-    proxyUrl: "",
+    proxyUrl: DEFAULT_PROXY_URL,
     apiKey: "",
     model: DEFAULT_MODEL,
     isPro: false,
   });
 
-  // Auto-migrate deprecated free model slug to openrouter/free
+  // Auto-migrate deprecated free model slug and empty proxyUrl to defaults
+  let needsSettingsSave = false;
   if (
     !settings.model ||
     settings.model === "mistralai/mistral-small-3.1-24b-instruct:free"
   ) {
     settings.model = DEFAULT_MODEL;
+    needsSettingsSave = true;
+  }
+  if (!settings.proxyUrl || !settings.proxyUrl.trim()) {
+    settings.proxyUrl = DEFAULT_PROXY_URL;
+    needsSettingsSave = true;
+  }
+  if (needsSettingsSave) {
     saveJSON(STORAGE_KEYS.settings, settings);
   }
 

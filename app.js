@@ -299,7 +299,7 @@ Roleplay Rules:
           "Content-Type": "application/json",
           Authorization: `Bearer ${settings.apiKey.trim()}`,
           "HTTP-Referer": window.location.origin,
-          "X-Title": "Khani AI Story Chat",
+          "X-Title": "Kahani AI Story Chat",
         },
         body: JSON.stringify({
           model,
@@ -475,7 +475,7 @@ Roleplay Rules:
     });
 
     $("energyPill").addEventListener("click", () => {
-      if (settings.isPro) showToast("Khani Pro active — Unlimited messages!");
+      if (settings.isPro) showToast("Kahani Pro active — Unlimited messages!");
       else openModal("adModal");
     });
 
@@ -486,7 +486,7 @@ Roleplay Rules:
       settings.isPro = !settings.isPro;
       saveJSON(STORAGE_KEYS.settings, settings);
       updateUIStatus();
-      showToast(settings.isPro ? "Khani Pro activated (Demo)!" : "Free mode active.");
+      showToast(settings.isPro ? "Kahani Pro activated (Demo)!" : "Free mode active.");
       closeModal("proModal");
     });
 

@@ -1,4 +1,4 @@
-# Khani — AI Story Chat (Hinglish)
+# Kahani — AI Story Chat (Hinglish)
 
 Zero-investment, mobile-first AI Story Chat **Web App (PWA)** — GitHub Pages par free host karne aur baad mein Android App (APK) banane ke liye ready.
 
@@ -9,7 +9,7 @@ Zero-investment, mobile-first AI Story Chat **Web App (PWA)** — GitHub Pages p
   - Daily free message limit (`15/day`)
   - Rewarded Ad popup (`+5 messages` demo flow)
   - Banner Ad placeholder (Pro users ke liye auto-hide)
-  - **Khani Pro** subscription modal (`₹99/mo`, `₹799/yr` placeholder)
+  - **Kahani Pro** subscription modal (`₹99/mo`, `₹799/yr` placeholder)
 - **3 AI Modes**:
   1. **Demo Mode** (default — bina API key ke instant test)
   2. **OpenRouter Test Key** (Settings mein direct key daal kar test)
@@ -34,7 +34,7 @@ Is folder mein `index.html` ko browser mein open karo (ya VS Code Live Server se
 4. Worker **Settings → Variables and Secrets** mein secret add karo:
    - Name: `OPENROUTER_API_KEY`
    - Value: apni OpenRouter key
-5. Worker ka URL copy karke Khani app ke **Settings → Cloudflare Worker Proxy URL** mein paste karo (ya `app.js` mein default set kar do).
+5. Worker ka URL copy karke Kahani app ke **Settings → Cloudflare Worker Proxy URL** mein paste karo (ya `app.js` mein default set kar do).
 
 ## Step 4: Next Steps (Earning & Android App)
 - **Android APK:** GitHub Pages URL ko **PWABuilder** ya **Capacitor** se APK/AAB mein convert karo.

@@ -1,6 +1,6 @@
 {
-  "name": "Khani AI Story Chat",
-  "short_name": "Khani",
+  "name": "Kahani AI Story Chat",
+  "short_name": "Kahani",
   "description": "Apni pasand ki Hinglish AI stories, romance, mystery aur roleplay chat.",
   "start_url": "./index.html",
   "display": "standalone",

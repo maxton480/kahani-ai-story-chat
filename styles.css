@@ -61,14 +61,13 @@ html, body {
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  background: #ffffff;
-  color: #000000;
+  object-fit: cover;
+  display: block;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .brand h1 {

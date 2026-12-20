@@ -16,7 +16,8 @@
       id: "ex-assistant-6-saal",
       name: "6 Saal Baad: My Assistant",
       genre: "Romance",
-      cover: "cover-01.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #3b1d2a 0%, #16161d 60%, #09090b 100%)",
       location: "Your CEO Cabin • 10:15 AM",
       short: "College ki ek shart, ek tuta dil… aur 6 saal baad woh tumhari assistant.",
       sceneDesc:
@@ -31,7 +32,8 @@
       id: "fake-shadi-real-pyaar",
       name: "Fake Shadi, Real Pyaar",
       genre: "Rom-Com",
-      cover: "cover-02.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #432818 0%, #1f1714 60%, #09090b 100%)",
       location: "Sharma Villa Terrace • Evening",
       short: "Business bachane ke liye 6 mahine ki contract shadi — apne rival ke saath.",
       sceneDesc:
@@ -46,7 +48,8 @@
       id: "pados-wali-crush",
       name: "Pados Wali Secret Crush",
       genre: "Romance",
-      cover: "cover-03.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #1d2d44 0%, #141926 60%, #09090b 100%)",
       location: "Apartment Balcony • 11:40 PM",
       short: "Roz raat darwaze par chai… aur woh tumhari online gaming partner nikli.",
       sceneDesc:
@@ -61,7 +64,7 @@
       id: "ex-ki-shaadi-goa",
       name: "Ex Ki Shaadi, Mera Plan",
       genre: "Comedy",
-      cover: "cover-04.jpg",
+      cover: "https://i.ibb.co/jZzny5m8/cover-04.jpg",
       location: "Goa Beach Resort • Sunset",
       short: "Ex ne shaadi mein bulaya — best friend bani tumhari fake girlfriend.",
       sceneDesc:
@@ -76,7 +79,8 @@
       id: "roommate-se-pyaar",
       name: "Roommate Se Pyaar?",
       genre: "College",
-      cover: "cover-05.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #1b4332 0%, #13201b 60%, #09090b 100%)",
       location: "Flat 402 • Living Room",
       short: "Ek flat, do ziddi roommates, aur farsh par kheenchi hui ek lakir.",
       sceneDesc:
@@ -91,7 +95,8 @@
       id: "billionaire-bodyguard",
       name: "Billionaire Bodyguard",
       genre: "Action",
-      cover: "cover-06.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #2b193d 0%, #161221 60%, #09090b 100%)",
       location: "Malabar Hill Mansion • 8:30 PM",
       short: "Ek ziddi heiress ki security… jo kisi ki baat nahi sunti.",
       sceneDesc:
@@ -106,7 +111,8 @@
       id: "midnight-hostel-letter",
       name: "Midnight Love Letter",
       genre: "College",
-      cover: "cover-07.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #3a0ca3 0%, #1a1033 60%, #09090b 100%)",
       location: "College Hostel Corridor • 11:55 PM",
       short: "Har Friday ek anonymous love letter… aur 3 close friends par shak.",
       sceneDesc:
@@ -121,7 +127,8 @@
       id: "raat-ki-train-stranger",
       name: "Raat Ki Train, Ek Stranger",
       genre: "Romance",
-      cover: "cover-08.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #003566 0%, #101d2c 60%, #09090b 100%)",
       location: "Mumbai Rajdhani • Coach A2",
       short: "Overnight train delay, ek bhaagi hui dulhan, aur ek khoyi hui ring.",
       sceneDesc:
@@ -136,7 +143,8 @@
       id: "enemies-at-startup",
       name: "Enemies At The Startup",
       genre: "Office",
-      cover: "cover-09.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #370617 0%, #1c1015 60%, #09090b 100%)",
       location: "Co-Working Cabin • 7:45 PM",
       short: "Do rival startup founders, ek tiny cabin… jeetne wala banega CEO.",
       sceneDesc:
@@ -151,7 +159,8 @@
       id: "first-love-new-city",
       name: "First Love, New City",
       genre: "Emotional",
-      cover: "cover-10.jpg",
+      cover: "",
+      placeholderBg: "linear-gradient(160deg, #2d3a3a 0%, #151c1c 60%, #09090b 100%)",
       location: "Indiranagar Bookstore • Evening",
       short: "Naya shehar, baarish ki shaam, aur woh ladki jo bina alvida kahe chali gayi.",
       sceneDesc:
@@ -284,9 +293,12 @@
     STORY_WORLDS.forEach((story) => {
       const card = document.createElement("article");
       card.className = "story-card";
+      const coverContent = story.cover
+        ? `<img src="${escapeHtml(story.cover)}" alt="${escapeHtml(story.name)} cover" loading="lazy" />`
+        : `<div class="cover-placeholder" style="background:${story.placeholderBg || 'linear-gradient(160deg,#222,#090909)'}"><span class="placeholder-initial">${escapeHtml(story.name[0])}</span><span class="placeholder-hint">Color cover soon</span></div>`;
       card.innerHTML = `
         <div class="cover-wrap">
-          <img src="${escapeHtml(story.cover)}" alt="${escapeHtml(story.name)} cover" loading="lazy" />
+          ${coverContent}
           <div class="cover-gradient"></div>
           <span class="genre-tag">${escapeHtml(story.genre)}</span>
           <span class="cast-count-badge">${story.cast.length} Cast</span>
@@ -313,7 +325,7 @@
       saveJSON(STORAGE_KEYS.chats, chats);
     }
 
-    $("chatCoverThumb").src = story.cover;
+    $("chatCoverThumb").src = story.cover || "logo.jpg";
     $("chatCoverThumb").alt = `${story.name} cover`;
     $("chatTitle").textContent = story.name;
     $("chatSubtitle").textContent = `${story.genre} • ${settings.language}`;

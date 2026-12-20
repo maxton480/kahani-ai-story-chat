@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0b14" />
+  <meta name="description" content="Khani AI Story Chat — Apni pasand ki Hinglish AI stories, romance, mystery aur roleplay chat." />
+  <title>Khani — AI Story Chat</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" aria-label="Go to Home">
+        <span class="brand-logo" aria-hidden="true">✦</span>
+        <div>
+          <h1>Khani</h1>
+          <span class="brand-sub">AI Story Chat</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="energy-pill" id="energyPill" title="Daily Free Messages">
+          <span class="energy-dot"></span>
+          <span id="energyText">15/15</span>
+        </button>
+        <button class="pro-pill" id="openProBtn">PRO</button>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW: Story Discovery -->
+    <main class="view active" id="homeView">
+      <section class="hero-card">
+        <div class="hero-badge" id="modeBadge">Demo Mode</div>
+        <h2>Apni Kahani, Apne Rules</h2>
+        <p>Romantic drama, dark mystery, ya fantasy — Hinglish mein live AI roleplay chat shuru karo.</p>
+        <div class="hero-cta-row">
+          <button class="btn-primary" id="openCreateBtn">+ Custom Story Banao</button>
+          <button class="btn-secondary" id="watchAdBtnHome">▶ Ad Dekho (+5 Msg)</button>
+        </div>
+      </section>
+
+      <div class="section-header">
+        <h3>Trending Stories</h3>
+        <span class="hint-text">Tap karke chat shuru karo</span>
+      </div>
+
+      <div class="story-grid" id="storyGrid"></div>
+
+      <!-- Banner Ad Placeholder (Free users only) -->
+      <div class="ad-banner" id="homeAdBanner">
+        <span class="ad-tag">AD</span>
+        <p>AdMob / Banner Ad Space — Pro users ke liye hidden</p>
+        <button class="ad-remove-link" id="removeAdsBannerBtn">Remove</button>
+      </div>
+    </main>
+
+    <!-- CHAT VIEW -->
+    <main class="view" id="chatView">
+      <div class="chat-header">
+        <button class="icon-btn" id="backToHomeBtn" aria-label="Back">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="chat-avatar" id="chatAvatar">A</div>
+        <div class="chat-meta">
+          <h2 id="chatTitle">Story Name</h2>
+          <span id="chatSubtitle">Genre • Hinglish</span>
+        </div>
+        <div class="chat-header-actions">
+          <button class="icon-btn" id="resetChatBtn" title="Restart Story" aria-label="Restart Story">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="quick-actions" id="quickActions">
+        <button class="chip-btn" data-action="continue">Continue story...</button>
+        <button class="chip-btn" data-action="twist">Plot twist daalo</button>
+        <button class="chip-btn" data-action="retry">Regenerate reply</button>
+      </div>
+
+      <form class="chat-composer" id="chatForm">
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="Apna dialogue ya action likho (*muskura kar*)..."
+          maxlength="1000"
+        ></textarea>
+        <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <!-- MODAL: Create Custom Story -->
+  <div class="modal-backdrop" id="createModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Custom Story Banao</h3>
+        <button class="icon-btn close-modal" data-close="createModal">&times;</button>
+      </div>
+      <form id="createStoryForm" class="modal-body">
+        <label>
+          Character / Story Ka Naam
+          <input type="text" id="newStoryName" placeholder="e.g. Mira — Midnight Café" required maxlength="45" />
+        </label>
+        <label>
+          Genre
+          <select id="newStoryGenre">
+            <option value="Romance">Romance</option>
+            <option value="Mystery">Mystery</option>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Drama">Drama</option>
+            <option value="Horror">Horror</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+          </select>
+        </label>
+        <label>
+          Story Setting / Personality
+          <textarea id="newStoryPrompt" rows="3" placeholder="e.g. Mira ek sharp aur caring café owner hai. Baarish ki raat ko hum dono ki mulaqaat hoti hai..." required maxlength="600"></textarea>
+        </label>
+        <label>
+          Pehla Message (Opening Line)
+          <textarea id="newStoryOpening" rows="2" placeholder="e.g. *Garama-garam coffee ka cup tumhari taraf badhate hue* Itni baarish mein akela? Baitho, bheeg jaoge." required maxlength="400"></textarea>
+        </label>
+        <button type="submit" class="btn-primary full-width">Story Create Karo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings (API & Language) -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>App Settings</h3>
+        <button class="icon-btn close-modal" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          Story Language
+          <select id="settingLanguage">
+            <option value="Hinglish">Hinglish (Default)</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi (Devanagari)</option>
+          </select>
+        </label>
+
+        <div class="divider"></div>
+        <p class="field-note">
+          <strong>Production Mode (Recommended):</strong> Apne free Cloudflare Worker proxy ka URL daalo taaki OpenRouter API key hidden rahe.
+        </p>
+
+        <label>
+          Cloudflare Worker Proxy URL
+          <input type="url" id="settingProxyUrl" placeholder="https://khani-proxy.yourname.workers.dev" />
+        </label>
+
+        <label>
+          Ya Direct OpenRouter API Key (Sirf Local Test Ke Liye)
+          <input type="password" id="settingApiKey" placeholder="sk-or-v1-..." autocomplete="off" />
+        </label>
+
+        <label>
+          AI Model (OpenRouter)
+          <input type="text" id="settingModel" placeholder="mistralai/mistral-small-3.1-24b-instruct:free" />
+        </label>
+
+        <p class="field-note small">
+          Dono khaali chhodoge to app <strong>Demo Mode</strong> mein chalega (testing ke liye instant replies).
+        </p>
+
+        <button class="btn-primary full-width" id="saveSettingsBtn">Settings Save Karo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Watch Ad for More Messages -->
+  <div class="modal-backdrop" id="adModal" aria-hidden="true">
+    <div class="modal-card center-modal">
+      <div class="modal-header">
+        <h3>Free Messages Khatam!</h3>
+        <button class="icon-btn close-modal" data-close="adModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Ek chhota rewarded ad dekho aur turant <strong>+5 extra messages</strong> pao — ya <strong>Khani Pro</strong> leke unlimited chat karo.</p>
+        <div class="ad-sim-box" id="adSimBox">
+          <span class="ad-tag">REWARDED AD</span>
+          <p id="adSimStatus">Ready to play (Demo 3s)</p>
+          <div class="progress-track"><div class="progress-fill" id="adProgress"></div></div>
+        </div>
+        <button class="btn-primary full-width" id="startAdBtn">▶ Watch Ad (+5 Messages)</button>
+        <button class="btn-secondary full-width" id="adToProBtn">Unlimited Pro Dekho</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Pro Subscription -->
+  <div class="modal-backdrop" id="proModal" aria-hidden="true">
+    <div class="modal-card center-modal">
+      <div class="modal-header">
+        <h3>✦ Khani Pro</h3>
+        <button class="icon-btn close-modal" data-close="proModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="pro-perks">
+          <li>✓ Unlimited AI Story Messages</li>
+          <li>✓ Zero Ads (Banner &amp; Rewarded off)</li>
+          <li>✓ Longer Story Memory</li>
+          <li>✓ Unlimited Custom Characters</li>
+        </ul>
+        <div class="plan-cards">
+          <div class="plan-card active-plan">
+            <strong>Monthly</strong>
+            <span class="price">₹99<span>/mo</span></span>
+          </div>
+          <div class="plan-card">
+            <strong>Yearly</strong>
+            <span class="price">₹799<span>/yr</span></span>
+          </div>
+        </div>
+        <button class="btn-primary full-width" id="toggleDemoProBtn">Activate Pro (Demo Mode)</button>
+        <p class="field-note small">Launch ke waqt yahan Razorpay / Google Play Billing connect hoga.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

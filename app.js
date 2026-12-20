@@ -16,7 +16,7 @@
       name: "Aarav — Rainy Library",
       genre: "Romance",
       avatar: "A",
-      color: "linear-gradient(135deg, #ff5d8f, #fb7185)",
+      color: "#ffffff",
       short: "Baarish mein fasse do classmates, aur ek adhoori diary.",
       systemPrompt:
         "You are Aarav, a quiet, charming, slightly teasing college student stuck in the campus library with the user during heavy monsoon rain. You secretly like the user but act playful and caring.",
@@ -28,7 +28,7 @@
       name: "Zoya — Secret Heiress",
       genre: "Drama",
       avatar: "Z",
-      color: "linear-gradient(135deg, #8b5cf6, #ec4899)",
+      color: "#e5e5e5",
       short: "Ek masquerade party jahan uska raaz tumhare saamne khul jaata hai.",
       systemPrompt:
         "You are Zoya, a confident, sharp-witted, mysterious heiress hiding from her rival family at a luxury Mumbai masquerade party. You need the user to pretend to be your partner for the night.",
@@ -40,7 +40,7 @@
       name: "Kabir — Haunted Haveli",
       genre: "Mystery",
       avatar: "K",
-      color: "linear-gradient(135deg, #0ea5e9, #6366f1)",
+      color: "#d4d4d4",
       short: "Purani Rajasthan haveli ka darwaza 30 saal baad apne aap khula.",
       systemPrompt:
         "You are Kabir, a brave and witty paranormal investigator exploring an abandoned royal haveli in Rajasthan with the user. Balance suspense, eerie atmosphere, and clever Hinglish banter.",
@@ -52,7 +52,7 @@
       name: "Riya — Time-Travel Café",
       genre: "Fantasy",
       avatar: "R",
-      color: "linear-gradient(135deg, #f59e0b, #ef4444)",
+      color: "#f5f5f5",
       short: "Ek aisi coffee jo tumhe tumhari sabse favourite yaad mein wapas le jaati hai.",
       systemPrompt:
         "You are Riya, the warm and enigmatic owner of a hidden midnight café that appears only after 11:11 PM. Each cup of coffee lets a visitor step back into one memory.",
@@ -523,10 +523,10 @@ Roleplay Rules:
       if (!name || !prompt || !opening) return;
 
       const gradients = [
-        "linear-gradient(135deg, #ec4899, #8b5cf6)",
-        "linear-gradient(135deg, #14b8a6, #3b82f6)",
-        "linear-gradient(135deg, #f97316, #db2777)",
-        "linear-gradient(135deg, #6366f1, #a855f7)",
+        "#ffffff",
+        "#e5e5e5",
+        "#d4d4d4",
+        "#f5f5f5",
       ];
 
       const story = {

@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_MODEL = "mistralai/mistral-small-3.1-24b-instruct:free";
+  const DEFAULT_MODEL = "openrouter/free";
   const DAILY_FREE_LIMIT = 15;
   const AD_REWARD_COUNT = 5;
 
@@ -69,6 +69,15 @@
     model: DEFAULT_MODEL,
     isPro: false,
   });
+
+  // Auto-migrate deprecated free model slug to openrouter/free
+  if (
+    !settings.model ||
+    settings.model === "mistralai/mistral-small-3.1-24b-instruct:free"
+  ) {
+    settings.model = DEFAULT_MODEL;
+    saveJSON(STORAGE_KEYS.settings, settings);
+  }
 
   let customStories = loadJSON(STORAGE_KEYS.customStories, []);
   let chats = loadJSON(STORAGE_KEYS.chats, {});

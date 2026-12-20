@@ -1,4 +1,4 @@
-const CACHE_NAME = "kahani-shell-v3";
+const CACHE_NAME = "kahani-shell-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (event) => {

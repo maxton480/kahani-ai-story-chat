@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Kahani AI Story Chat — Apni pasand ki Hinglish AI stories, romance, mystery aur roleplay chat." />
+  <meta name="description" content="Kahani AI Story Chat — 10 interactive Hinglish multi-character story worlds." />
   <title>Kahani — AI Story Chat</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -22,7 +22,7 @@
         <img src="logo.jpg" alt="Kahani Logo" class="brand-logo" />
         <div>
           <h1>Kahani</h1>
-          <span class="brand-sub">AI Story Chat</span>
+          <span class="brand-sub">AI Story Worlds</span>
         </div>
       </div>
 
@@ -41,21 +41,20 @@
       </div>
     </header>
 
-    <!-- HOME VIEW: Story Discovery -->
+    <!-- HOME VIEW: 10 Story Worlds (2 per row) -->
     <main class="view active" id="homeView">
       <section class="hero-card">
-        <div class="hero-badge" id="modeBadge">Demo Mode</div>
-        <h2>Apni Kahani, Apne Rules</h2>
-        <p>Romantic drama, dark mystery, ya fantasy — Hinglish mein live AI roleplay chat shuru karo.</p>
+        <div class="hero-badge" id="modeBadge">Live • Proxy</div>
+        <h2>Har Story Ek Poori Duniya</h2>
+        <p>Multiple characters, live plot twists, aur tumhare har faisle se badalti hui Hinglish kahani.</p>
         <div class="hero-cta-row">
-          <button class="btn-primary" id="openCreateBtn">+ Custom Story Banao</button>
           <button class="btn-secondary" id="watchAdBtnHome">▶ Ad Dekho (+5 Msg)</button>
         </div>
       </section>
 
       <div class="section-header">
-        <h3>Trending Stories</h3>
-        <span class="hint-text">Tap karke chat shuru karo</span>
+        <h3>10 Story Worlds</h3>
+        <span class="hint-text">Tap karke enter karo</span>
       </div>
 
       <div class="story-grid" id="storyGrid"></div>
@@ -76,9 +75,9 @@
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <div class="chat-avatar" id="chatAvatar">A</div>
+        <img class="chat-cover-thumb" id="chatCoverThumb" src="logo.jpg" alt="Story cover" />
         <div class="chat-meta">
-          <h2 id="chatTitle">Story Name</h2>
+          <h2 id="chatTitle">Story World</h2>
           <span id="chatSubtitle">Genre • Hinglish</span>
         </div>
         <div class="chat-header-actions">
@@ -91,19 +90,29 @@
         </div>
       </div>
 
+      <!-- FIXED World Description & Scene Box -->
+      <section class="scene-box" id="sceneBox">
+        <div class="scene-label-row">
+          <span class="scene-label">SCENE &amp; WORLD</span>
+          <span class="scene-location" id="sceneLocation"></span>
+        </div>
+        <p class="scene-desc" id="sceneDesc"></p>
+        <div class="cast-row" id="castRow"></div>
+      </section>
+
       <div class="chat-messages" id="chatMessages"></div>
 
       <div class="quick-actions" id="quickActions">
-        <button class="chip-btn" data-action="continue">Continue story...</button>
-        <button class="chip-btn" data-action="twist">Plot twist daalo</button>
-        <button class="chip-btn" data-action="retry">Regenerate reply</button>
+        <button class="chip-btn" data-action="continue">Continue...</button>
+        <button class="chip-btn" data-action="twist">Plot twist</button>
+        <button class="chip-btn" data-action="retry">Retry reply</button>
       </div>
 
       <form class="chat-composer" id="chatForm">
         <textarea
           id="messageInput"
           rows="1"
-          placeholder="Apna dialogue ya action likho (*muskura kar*)..."
+          placeholder="Tum kya karte ho ya kya kehte ho?"
           maxlength="1000"
         ></textarea>
         <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
@@ -114,42 +123,6 @@
         </button>
       </form>
     </main>
-  </div>
-
-  <!-- MODAL: Create Custom Story -->
-  <div class="modal-backdrop" id="createModal" aria-hidden="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Custom Story Banao</h3>
-        <button class="icon-btn close-modal" data-close="createModal">&times;</button>
-      </div>
-      <form id="createStoryForm" class="modal-body">
-        <label>
-          Character / Story Ka Naam
-          <input type="text" id="newStoryName" placeholder="e.g. Mira — Midnight Café" required maxlength="45" />
-        </label>
-        <label>
-          Genre
-          <select id="newStoryGenre">
-            <option value="Romance">Romance</option>
-            <option value="Mystery">Mystery</option>
-            <option value="Fantasy">Fantasy</option>
-            <option value="Drama">Drama</option>
-            <option value="Horror">Horror</option>
-            <option value="Sci-Fi">Sci-Fi</option>
-          </select>
-        </label>
-        <label>
-          Story Setting / Personality
-          <textarea id="newStoryPrompt" rows="3" placeholder="e.g. Mira ek sharp aur caring café owner hai. Baarish ki raat ko hum dono ki mulaqaat hoti hai..." required maxlength="600"></textarea>
-        </label>
-        <label>
-          Pehla Message (Opening Line)
-          <textarea id="newStoryOpening" rows="2" placeholder="e.g. *Garama-garam coffee ka cup tumhari taraf badhate hue* Itni baarish mein akela? Baitho, bheeg jaoge." required maxlength="400"></textarea>
-        </label>
-        <button type="submit" class="btn-primary full-width">Story Create Karo</button>
-      </form>
-    </div>
   </div>
 
   <!-- MODAL: Settings (API & Language) -->
@@ -171,16 +144,16 @@
 
         <div class="divider"></div>
         <p class="field-note">
-          <strong>Production Mode (Recommended):</strong> Apne free Cloudflare Worker proxy ka URL daalo taaki OpenRouter API key hidden rahe.
+          <strong>Production Mode:</strong> Default Cloudflare Worker proxy already connected hai.
         </p>
 
         <label>
           Cloudflare Worker Proxy URL
-          <input type="url" id="settingProxyUrl" placeholder="https://kahani-proxy.yourname.workers.dev" />
+          <input type="url" id="settingProxyUrl" placeholder="https://kahani-proxy.maxton480-22a.workers.dev" />
         </label>
 
         <label>
-          Ya Direct OpenRouter API Key (Sirf Local Test Ke Liye)
+          Ya Direct OpenRouter API Key (Optional Test)
           <input type="password" id="settingApiKey" placeholder="sk-or-v1-..." autocomplete="off" />
         </label>
 
@@ -188,10 +161,6 @@
           AI Model (OpenRouter)
           <input type="text" id="settingModel" placeholder="openrouter/free" />
         </label>
-
-        <p class="field-note small">
-          Dono khaali chhodoge to app <strong>Demo Mode</strong> mein chalega (testing ke liye instant replies).
-        </p>
 
         <button class="btn-primary full-width" id="saveSettingsBtn">Settings Save Karo</button>
       </div>
@@ -230,7 +199,7 @@
           <li>✓ Unlimited AI Story Messages</li>
           <li>✓ Zero Ads (Banner &amp; Rewarded off)</li>
           <li>✓ Longer Story Memory</li>
-          <li>✓ Unlimited Custom Characters</li>
+          <li>✓ Priority Faster Replies</li>
         </ul>
         <div class="plan-cards">
           <div class="plan-card active-plan">
@@ -250,6 +219,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

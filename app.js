@@ -1,13 +1,21 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
   const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
-  const DAILY_FREE_LIMIT = 15;
+  const DAILY_FREE_LIMIT = 10;
   const AD_REWARD_COUNT = 5;
 
+  // Replace/override anytime via Secret Admin Panel (admin.html) -> Payment Links
+  let monetizationConfig = {
+    razorpayMonthlyUrl: "",
+    razorpayYearlyUrl: "",
+  };
+  let selectedPlan = "monthly";
+  let remoteStories = [];
+
   const STORAGE_KEYS = {
-    settings: "kahani_settings_v2",
+    settings: "kahani_settings_v3",
     chats: "kahani_worlds_chats_v2",
-    quota: "kahani_quota_v2",
+    quota: "kahani_quota_v3",
   };
 
   // 10 Modern, Relatable, Addictive Multi-Character Hinglish Story Worlds
@@ -175,27 +183,20 @@
     },
   ];
 
-  // State
+  // State (all API/Proxy details hidden from normal users!)
   let settings = loadJSON(STORAGE_KEYS.settings, {
     language: "Hinglish",
-    proxyUrl: DEFAULT_PROXY_URL,
-    apiKey: "",
-    model: DEFAULT_MODEL,
     isPro: false,
   });
-
-  if (!settings.model || settings.model === "mistralai/mistral-small-3.1-24b-instruct:free") {
-    settings.model = DEFAULT_MODEL;
-  }
-  if (!settings.proxyUrl || !settings.proxyUrl.trim()) {
-    settings.proxyUrl = DEFAULT_PROXY_URL;
-  }
-  saveJSON(STORAGE_KEYS.settings, settings);
 
   let chats = loadJSON(STORAGE_KEYS.chats, {});
   let quota = loadQuota();
   let activeStory = null;
   let isGenerating = false;
+
+  function getAllStories() {
+    return [...remoteStories, ...STORY_WORLDS];
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -232,27 +233,18 @@
     return saved;
   }
 
-  function getModeLabel() {
-    if (settings.proxyUrl?.trim()) return "Live • Proxy";
-    if (settings.apiKey?.trim()) return "Live • Test Key";
-    return "Demo Mode";
-  }
-
   function updateUIStatus() {
-    $("modeBadge").textContent = getModeLabel();
     const pill = $("energyPill");
     if (settings.isPro) {
       $("energyText").textContent = "∞ Pro";
       pill.classList.remove("low");
       $("homeAdBanner").classList.add("hidden");
       $("watchAdBtnHome").style.display = "none";
-      $("toggleDemoProBtn").textContent = "Pro Active (Click to Turn Off Demo)";
     } else {
       $("energyText").textContent = `${quota.remaining}/${DAILY_FREE_LIMIT}`;
       pill.classList.toggle("low", quota.remaining <= 3);
       $("homeAdBanner").classList.remove("hidden");
       $("watchAdBtnHome").style.display = "inline-flex";
-      $("toggleDemoProBtn").textContent = "Activate Pro (Demo Mode)";
     }
   }
 
@@ -288,11 +280,15 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Render 10 story worlds in a crisp 2-per-row cover grid
+  // Render story worlds in a crisp 2-per-row cover grid
   function renderStoryGrid() {
     const grid = $("storyGrid");
     grid.innerHTML = "";
-    STORY_WORLDS.forEach((story, idx) => {
+    const all = getAllStories();
+    const heading = $("storiesCountHeading");
+    if (heading) heading.textContent = `${all.length} Story Worlds`;
+
+    all.forEach((story, idx) => {
       const card = document.createElement("article");
       card.className = "story-card";
       const fetchAttr = idx < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -321,7 +317,7 @@
   }
 
   function openStory(storyId) {
-    const story = STORY_WORLDS.find((s) => s.id === storyId);
+    const story = getAllStories().find((s) => s.id === storyId);
     if (!story) return;
     activeStory = story;
 
@@ -426,25 +422,29 @@
   function buildSystemPrompt(story) {
     const langRule =
       settings.language === "Hinglish"
-        ? "Write strictly in natural, everyday spoken Hinglish like young Indians actually talk (simple Hindi in Roman letters mixed naturally with English). Avoid awkward literal translations or weird idioms."
+        ? "Write strictly in natural, realistic everyday spoken Hinglish (Hindi in Roman letters mixed naturally with English, exactly how young Indians talk in real life). Pay close attention to Hindi gender grammar: female characters (e.g. Ananya, Kavya, Diya, Riya, Tara, Meera, Sana, Pooja, Naina, Kiara, Ira, Neha, Tanya, Simran, Maya) MUST use feminine verbs (karti hoon, jaungi, boli, rakhti hai); male characters (e.g. Rohan, Aarav, Kabir, Vikram, Dev, Arjun, Kunal, Sameer, Siddharth, Aman) MUST use masculine verbs (karta hoon, jaunga, bola, rakhta hai). Avoid awkward literal translations."
         : settings.language === "Hindi"
-        ? "Write strictly in natural Hindi (Devanagari script)."
-        : "Write strictly in natural, vivid English.";
+        ? "Write strictly in natural, expressive Hindi (Devanagari script) with accurate gender grammar."
+        : "Write strictly in natural, vivid, emotionally rich English.";
 
     return `${story.systemPrompt}
 
-Strict Output Format Rules (VERY IMPORTANT):
-- This is a living multi-character STORY WORLD (NOT a single character). React with 2 characters per reply when natural.
-- Keep replies FAST & CONCISE (1 short narration line + 2 short character lines total).
-- Narration lines MUST be wrapped in *asterisks* on their own line (scene, atmosphere, actions).
-- Character dialogue lines MUST start with the exact character name followed by a colon and their spoken line, like:
-*Mausam aur tez hota hai aur sab chup ho jaate hain.*
+Strict Output Format & Quality Rules (VERY IMPORTANT):
+- This is a living, realistic multi-character STORY WORLD (like a great Hindi/English webtoon or movie scene).
+- Make every reply emotionally REAL, grounded, and moderately detailed (around 90 to 150 words total — NOT too short, NOT a huge essay).
+- Include 2 short narration beats (*wrapped in asterisks*) describing body language, eye contact, pauses, subtle expressions, and mood/atmosphere.
+- Include 2 to 3 realistic character dialogue lines responding directly to what the user said and reacting to each other naturally.
+- Use this exact clean format:
+*Narration describing tension, movement, or silent reaction.*
 
-Aarav: "Tum sahi keh rahi ho, par darwaza bahar se band hai."
+Character Name: "Natural spoken dialogue line with real emotion."
 
-Meera: "Matlab humein koi aur rasta dhoondhna padega."
-- Do NOT write long paragraphs, bullet lists, or meta commentary.
-- Let the user's message dynamically change the world, relationships, and plot.
+*Second brief narration beat showing another character's expression or shift in the room.*
+
+Other Character: "Realistic reaction or teasing/emotional line."
+- End on a natural beat or slight tension that makes the user eager to reply next.
+- Let the user's choices genuinely evolve the relationships and plot over time.
+- Do NOT write bullet lists, titles, labels, or meta notes.
 - ${langRule}`;
   }
 
@@ -474,62 +474,22 @@ Meera: "Matlab humein koi aur rasta dhoondhna padega."
       })),
     ];
 
-    const model = settings.model?.trim() || DEFAULT_MODEL;
-
-    // Option 1: Production Cloudflare Worker Proxy
-    if (settings.proxyUrl?.trim()) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const res = await fetch(settings.proxyUrl.trim(), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model, messages }),
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`Proxy error (${res.status}): ${errText.slice(0, 120)}`);
-        }
-        const data = await res.json();
-        const reply = extractReplyText(data);
-        if (reply) return reply;
+    // Production Cloudflare Worker Proxy (keys stay 100% hidden on server)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(DEFAULT_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: DEFAULT_MODEL, messages }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Please wait a moment and try again (${res.status}). ${errText.slice(0, 60)}`);
       }
-      throw new Error("Reply nahi aa paaya. Retry karo.");
+      const data = await res.json();
+      const reply = extractReplyText(data);
+      if (reply) return reply;
     }
-
-    // Option 2: Direct OpenRouter Key (optional local testing)
-    if (settings.apiKey?.trim()) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${settings.apiKey.trim()}`,
-            "HTTP-Referer": window.location.origin,
-            "X-Title": "Kahani AI Story Chat",
-          },
-          body: JSON.stringify({
-            model,
-            messages,
-            temperature: 0.8,
-            max_tokens: 420,
-            reasoning: { effort: "low", exclude: true },
-          }),
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`API error (${res.status}): ${errText.slice(0, 120)}`);
-        }
-        const data = await res.json();
-        const reply = extractReplyText(data);
-        if (reply) return reply;
-      }
-      throw new Error("Reply nahi aa paaya. Retry karo.");
-    }
-
-    // Option 3: Fallback Demo Mode
-    await new Promise((r) => setTimeout(r, 600));
-    const c1 = story.cast[0] || "Narrator";
-    const c2 = story.cast[1] || "Stranger";
-    return `*Hawa mein achanak khamoshi chhaa jaati hai aur sabhi characters tumhari baat par react karte hain.*\n\n${c1}: "Suno... shayad hum galat samajh rahe the."\n\n${c2}: "Ab jo bhi hoga, hum sab ko milkar faisla lena hoga."`;
+    throw new Error("Reply nahi aa paaya. Retry karo.");
   }
 
   function checkAndSpendQuota() {
@@ -657,10 +617,20 @@ Meera: "Matlab humein koi aur rasta dhoondhna padega."
 
     $("openSettingsBtn").addEventListener("click", () => {
       $("settingLanguage").value = settings.language || "Hinglish";
-      $("settingProxyUrl").value = settings.proxyUrl || "";
-      $("settingApiKey").value = settings.apiKey || "";
-      $("settingModel").value = settings.model || DEFAULT_MODEL;
       openModal("settingsModal");
+    });
+
+    $("clearAllChatsBtn").addEventListener("click", () => {
+      if (!confirm("Saari saved chats clear karni hain?")) return;
+      chats = {};
+      saveJSON(STORAGE_KEYS.chats, chats);
+      if (activeStory) {
+        chats[activeStory.id] = [{ role: "assistant", content: activeStory.opening }];
+        saveJSON(STORAGE_KEYS.chats, chats);
+        renderMessages();
+      }
+      closeModal("settingsModal");
+      showToast("All chats cleared.");
     });
 
     $("openProBtn").addEventListener("click", () => openModal("proModal"));
@@ -678,12 +648,26 @@ Meera: "Matlab humein koi aur rasta dhoondhna padega."
     $("watchAdBtnHome").addEventListener("click", () => openModal("adModal"));
     $("startAdBtn").addEventListener("click", runDemoRewardedAd);
 
-    $("toggleDemoProBtn").addEventListener("click", () => {
-      settings.isPro = !settings.isPro;
-      saveJSON(STORAGE_KEYS.settings, settings);
-      updateUIStatus();
-      showToast(settings.isPro ? "Kahani Pro activated (Demo)!" : "Free mode active.");
-      closeModal("proModal");
+    // Plan selection (Monthly ₹99 / Yearly ₹799)
+    $("planCards").addEventListener("click", (e) => {
+      const card = e.target.closest(".plan-card");
+      if (!card) return;
+      selectedPlan = card.dataset.plan || "monthly";
+      document.querySelectorAll("#planCards .plan-card").forEach((c) => {
+        c.classList.toggle("active-plan", c === card);
+      });
+    });
+
+    $("subscribeBtn").addEventListener("click", () => {
+      const link =
+        selectedPlan === "yearly"
+          ? monetizationConfig.razorpayYearlyUrl
+          : monetizationConfig.razorpayMonthlyUrl;
+      if (link && link.startsWith("http")) {
+        window.open(link, "_blank", "noopener,noreferrer");
+      } else {
+        showToast("Razorpay checkout jald activate hoga — abhi rewarded ads se free messages pao!");
+      }
     });
 
     document.querySelectorAll(".close-modal").forEach((btn) => {
@@ -698,16 +682,12 @@ Meera: "Matlab humein koi aur rasta dhoondhna padega."
 
     $("saveSettingsBtn").addEventListener("click", () => {
       settings.language = $("settingLanguage").value;
-      settings.proxyUrl = $("settingProxyUrl").value.trim();
-      settings.apiKey = $("settingApiKey").value.trim();
-      settings.model = $("settingModel").value.trim() || DEFAULT_MODEL;
       saveJSON(STORAGE_KEYS.settings, settings);
-      updateUIStatus();
       if (activeStory) {
-        $("chatSubtitle").textContent = `${activeStory.genre} • ${settings.language}`;
+        $("chatSubtitle").textContent = `${activeStory.genre} • ${activeStory.location}`;
       }
       closeModal("settingsModal");
-      showToast(`Settings saved (${getModeLabel()})`);
+      showToast(`Language set to ${settings.language}`);
     });
 
     $("chatForm").addEventListener("submit", (e) => {
@@ -748,8 +728,27 @@ Meera: "Matlab humein koi aur rasta dhoondhna padega."
     }
   }
 
+  async function loadRemoteStoriesAndConfig() {
+    try {
+      const res = await fetch(`${DEFAULT_PROXY_URL}/stories`, { method: "GET" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.stories) && data.stories.length > 0) {
+        remoteStories = data.stories;
+        renderStoryGrid();
+      }
+      if (data.config && typeof data.config === "object") {
+        monetizationConfig = {
+          razorpayMonthlyUrl: data.config.razorpayMonthlyUrl || "",
+          razorpayYearlyUrl: data.config.razorpayYearlyUrl || "",
+        };
+      }
+    } catch {}
+  }
+
   renderStoryGrid();
   updateUIStatus();
   bindEvents();
   registerSW();
+  loadRemoteStoriesAndConfig();
 })();

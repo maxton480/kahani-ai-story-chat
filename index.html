@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Kahani AI Story Chat — 10 interactive Hinglish multi-character story worlds." />
+  <meta name="description" content="Kahani AI Story Chat — Interactive Hinglish multi-character story worlds." />
   <title>Kahani — AI Story Chat</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="app-shell">
@@ -29,10 +29,10 @@
       <div class="topbar-actions">
         <button class="energy-pill" id="energyPill" title="Daily Free Messages">
           <span class="energy-dot"></span>
-          <span id="energyText">15/15</span>
+          <span id="energyText">10/10</span>
         </button>
         <button class="pro-pill" id="openProBtn">PRO</button>
-        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings" title="Settings">
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Preferences" title="Preferences">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -41,28 +41,29 @@
       </div>
     </header>
 
-    <!-- HOME VIEW: 10 Story Worlds (2 per row) -->
+    <!-- HOME VIEW -->
     <section class="view active" id="homeView">
       <section class="hero-card">
-        <div class="hero-badge" id="modeBadge">Live • Proxy</div>
         <h2>Har Story Ek Poori Duniya</h2>
-        <p>Multiple characters, live plot twists, aur tumhare har faisle se badalti hui Hinglish kahani.</p>
+        <p>Multiple characters, realistic dialogues, aur tumhare har faisle se badalti hui Hinglish kahani.</p>
         <div class="hero-cta-row">
           <button class="btn-secondary" id="watchAdBtnHome">▶ Ad Dekho (+5 Msg)</button>
         </div>
       </section>
 
       <div class="section-header">
-        <h3>10 Story Worlds</h3>
+        <h3 id="storiesCountHeading">Story Worlds</h3>
         <span class="hint-text">Tap karke enter karo</span>
       </div>
 
       <div class="story-grid" id="storyGrid"></div>
 
-      <!-- Banner Ad Placeholder (Free users only) -->
+      <!-- Banner Ad Slot (Free users only) -->
       <div class="ad-banner" id="homeAdBanner">
         <span class="ad-tag">AD</span>
-        <p>AdMob / Banner Ad Space — Pro users ke liye hidden</p>
+        <div class="ad-slot-content" id="bannerAdSlot">
+          <p>Sponsored — Upgrade to Pro for Ad-Free Stories</p>
+        </div>
         <button class="ad-remove-link" id="removeAdsBannerBtn">Remove</button>
       </div>
     </section>
@@ -78,7 +79,7 @@
         <img class="chat-cover-thumb" id="chatCoverThumb" src="logo.jpg" alt="Story cover" />
         <div class="chat-meta">
           <h2 id="chatTitle">Story World</h2>
-          <span id="chatSubtitle">Genre • Hinglish</span>
+          <span id="chatSubtitle">Genre • Location</span>
         </div>
         <div class="chat-header-actions">
           <button class="icon-btn" id="resetChatBtn" title="Restart Story" aria-label="Restart Story">
@@ -115,11 +116,11 @@
     </section>
   </div>
 
-  <!-- MODAL: Settings (API & Language) -->
+  <!-- MODAL: Clean User Preferences (NO API keys / Proxy URL / Admin links!) -->
   <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>App Settings</h3>
+        <h3>Preferences</h3>
         <button class="icon-btn close-modal" data-close="settingsModal">&times;</button>
       </div>
       <div class="modal-body">
@@ -132,27 +133,11 @@
           </select>
         </label>
 
+        <button class="btn-primary full-width" id="saveSettingsBtn">Save Preferences</button>
+
         <div class="divider"></div>
-        <p class="field-note">
-          <strong>Production Mode:</strong> Default Cloudflare Worker proxy already connected hai.
-        </p>
-
-        <label>
-          Cloudflare Worker Proxy URL
-          <input type="url" id="settingProxyUrl" placeholder="https://kahani-proxy.maxton480-22a.workers.dev" />
-        </label>
-
-        <label>
-          Ya Direct OpenRouter API Key (Optional Test)
-          <input type="password" id="settingApiKey" placeholder="sk-or-v1-..." autocomplete="off" />
-        </label>
-
-        <label>
-          AI Model (OpenRouter)
-          <input type="text" id="settingModel" placeholder="openrouter/free" />
-        </label>
-
-        <button class="btn-primary full-width" id="saveSettingsBtn">Settings Save Karo</button>
+        <button class="btn-secondary full-width" id="clearAllChatsBtn">Clear All Saved Chats</button>
+        <p class="field-note small">Aapki chat history sirf aapke device par safely save hoti hai.</p>
       </div>
     </div>
   </div>
@@ -165,10 +150,10 @@
         <button class="icon-btn close-modal" data-close="adModal">&times;</button>
       </div>
       <div class="modal-body">
-        <p>Ek chhota rewarded ad dekho aur turant <strong>+5 extra messages</strong> pao — ya <strong>Kahani Pro</strong> leke unlimited chat karo.</p>
+        <p>Ek chhota ad dekho aur turant <strong>+5 extra messages</strong> pao — ya <strong>Kahani Pro</strong> leke unlimited chat karo.</p>
         <div class="ad-sim-box" id="adSimBox">
-          <span class="ad-tag">REWARDED AD</span>
-          <p id="adSimStatus">Ready to play (Demo 3s)</p>
+          <span class="ad-tag">SPONSORED AD</span>
+          <p id="adSimStatus">Ready to watch</p>
           <div class="progress-track"><div class="progress-fill" id="adProgress"></div></div>
         </div>
         <button class="btn-primary full-width" id="startAdBtn">▶ Watch Ad (+5 Messages)</button>
@@ -177,7 +162,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Pro Subscription -->
+  <!-- MODAL: Pro Subscription (Razorpay Ready — NO free demo toggle!) -->
   <div class="modal-backdrop" id="proModal" aria-hidden="true">
     <div class="modal-card center-modal">
       <div class="modal-header">
@@ -187,28 +172,28 @@
       <div class="modal-body">
         <ul class="pro-perks">
           <li>✓ Unlimited AI Story Messages</li>
-          <li>✓ Zero Ads (Banner &amp; Rewarded off)</li>
-          <li>✓ Longer Story Memory</li>
-          <li>✓ Priority Faster Replies</li>
+          <li>✓ Zero Ads (Clean Distraction-Free)</li>
+          <li>✓ Richer &amp; Longer Story Scenes</li>
+          <li>✓ Instant Priority Replies</li>
         </ul>
-        <div class="plan-cards">
-          <div class="plan-card active-plan">
+        <div class="plan-cards" id="planCards">
+          <button type="button" class="plan-card active-plan" data-plan="monthly">
             <strong>Monthly</strong>
             <span class="price">₹99<span>/mo</span></span>
-          </div>
-          <div class="plan-card">
+          </button>
+          <button type="button" class="plan-card" data-plan="yearly">
             <strong>Yearly</strong>
             <span class="price">₹799<span>/yr</span></span>
-          </div>
+          </button>
         </div>
-        <button class="btn-primary full-width" id="toggleDemoProBtn">Activate Pro (Demo Mode)</button>
-        <p class="field-note small">Launch ke waqt yahan Razorpay / Google Play Billing connect hoga.</p>
+        <button class="btn-primary full-width" id="subscribeBtn">Upgrade with Razorpay</button>
+        <p class="field-note small" id="proNoteText">UPI • GPay • PhonePe • Cards accepted. Secure checkout.</p>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

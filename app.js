@@ -16,7 +16,7 @@
       id: "ex-assistant-6-saal",
       name: "6 Saal Baad: My Assistant",
       genre: "Romance",
-      cover: "https://i.ibb.co/X0J2Jtz/cover-01.jpg",
+      cover: "https://i.ibb.co/1tWn32rc/cover-01.jpg",
       hasTitleInCover: true,
       summary: "College ki ek shart ke kaaran tumne Ananya se pyaar ka natak kiya. Sach pata chalne par woh chali gayi, aur baad mein tumhe ehsaas hua ki pyaar sachha tha. 6 saal baad woh tumhari assistant ban kar saamne hai.",
       location: "Your CEO Cabin • 10:15 AM",
@@ -33,7 +33,7 @@
       id: "fake-shadi-real-pyaar",
       name: "Fake Shadi, Real Pyaar",
       genre: "Rom-Com",
-      cover: "https://i.ibb.co/Y4tWQfcm/cover-02.jpg",
+      cover: "https://i.ibb.co/twsYP7yL/cover-02.jpg",
       hasTitleInCover: true,
       summary: "Apni family company bachane ke liye tumne bachpan ki rival Kavya se 6 mahine ki fake contract shadi ki — aur ab dono ki families ek hi ghar mein aa gayi hain!",
       location: "Sharma Villa Terrace • Evening",
@@ -66,7 +66,7 @@
       id: "ex-ki-shaadi-goa",
       name: "Ex Ki Shaadi, Mera Plan",
       genre: "Comedy",
-      cover: "https://i.ibb.co/jZzny5m8/cover-04.jpg",
+      cover: "https://i.ibb.co/y16B0ZX/cover-04.jpg",
       location: "Goa Beach Resort • Sunset",
       short: "Ex ne shaadi mein bulaya — best friend bani tumhari fake girlfriend.",
       sceneDesc:
@@ -292,11 +292,12 @@
   function renderStoryGrid() {
     const grid = $("storyGrid");
     grid.innerHTML = "";
-    STORY_WORLDS.forEach((story) => {
+    STORY_WORLDS.forEach((story, idx) => {
       const card = document.createElement("article");
       card.className = "story-card";
+      const fetchAttr = idx < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
       const coverContent = story.cover
-        ? `<img src="${escapeHtml(story.cover)}" alt="${escapeHtml(story.name)} cover" loading="lazy" />`
+        ? `<img src="${escapeHtml(story.cover)}" alt="${escapeHtml(story.name)} cover" decoding="async" ${fetchAttr} />`
         : `<div class="cover-placeholder" style="background:${story.placeholderBg || 'linear-gradient(160deg,#222,#090909)'}"><span class="placeholder-initial">${escapeHtml(story.name[0])}</span><span class="placeholder-hint">Color cover soon</span></div>`;
       const overlayHtml = story.hasTitleInCover
         ? ""
@@ -308,7 +309,6 @@
         <div class="cover-wrap">
           ${coverContent}
           <span class="genre-tag">${escapeHtml(story.genre)}</span>
-          <span class="cast-count-badge">${story.cast.length} Cast</span>
           ${overlayHtml}
         </div>
         <div class="story-meta-bottom">
@@ -333,20 +333,7 @@
     $("chatCoverThumb").src = story.cover || "logo.jpg";
     $("chatCoverThumb").alt = `${story.name} cover`;
     $("chatTitle").textContent = story.name;
-    $("chatSubtitle").textContent = `${story.genre} • ${settings.language}`;
-
-    // Populate FIXED Story Summary & Starting Scene Box (same for every user)
-    $("sceneLocation").textContent = story.location;
-    $("sceneSummary").textContent = story.summary || story.short;
-    $("sceneDesc").textContent = story.sceneDesc;
-    const castRow = $("castRow");
-    castRow.innerHTML = "";
-    story.cast.forEach((name) => {
-      const chip = document.createElement("span");
-      chip.className = "cast-chip";
-      chip.textContent = name;
-      castRow.appendChild(chip);
-    });
+    $("chatSubtitle").textContent = `${story.genre} • ${story.location}`;
 
     renderMessages();
     switchView("chatView");
@@ -399,6 +386,13 @@
     const box = $("chatMessages");
     box.innerHTML = "";
     if (!activeStory) return;
+
+    // Single clean intro text at the top of the story (no separate section, no duplicate, no cast list)
+    const intro = document.createElement("div");
+    intro.className = "story-intro-text";
+    intro.innerHTML = `<span class="story-intro-loc">${escapeHtml(activeStory.location)}</span><p>${escapeHtml(activeStory.summary || activeStory.sceneDesc)}</p>`;
+    box.appendChild(intro);
+
     const history = chats[activeStory.id] || [];
     history.forEach((m) => {
       const div = document.createElement("div");

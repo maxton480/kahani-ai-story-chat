@@ -27,6 +27,30 @@ html, body {
   line-height: 1.5;
 }
 
+/* Custom Black & White Scrollbars matching site theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2e2e2e #000000;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2e2e2e;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
 .app-shell {
   max-width: 560px;
   height: 100dvh;
@@ -470,80 +494,27 @@ html, body {
   color: var(--muted);
 }
 
-/* Fixed World & Scene Box */
-.scene-box {
-  background: #0c0c0c;
-  border-bottom: 1px solid var(--border);
-  padding: 10px 14px;
+/* Clean inline story intro text (scrolls inside chat messages) */
+.story-intro-text {
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 4px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 4px;
 }
 
-.scene-meta-block {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.scene-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.scene-label {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #000000;
-  background: #ffffff;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.scene-label-subtle {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #d4d4d4;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-.scene-location {
+.story-intro-loc {
   font-size: 11px;
-  color: #a3a3a3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.scene-desc {
-  font-size: 12px;
-  color: #c7c7c7;
-  line-height: 1.4;
-}
-
-.cast-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.cast-chip {
-  font-size: 10.5px;
   font-weight: 600;
-  color: #e5e5e5;
-  background: #171717;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 2px 8px;
-  border-radius: 999px;
+  color: #737373;
+  letter-spacing: 0.02em;
+}
+
+.story-intro-text p {
+  font-size: 13px;
+  color: #a3a3a3;
+  line-height: 1.5;
 }
 
 /* Messages */

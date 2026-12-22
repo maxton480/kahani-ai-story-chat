@@ -16,8 +16,9 @@
       id: "ex-assistant-6-saal",
       name: "6 Saal Baad: My Assistant",
       genre: "Romance",
-      cover: "",
-      placeholderBg: "linear-gradient(160deg, #3b1d2a 0%, #16161d 60%, #09090b 100%)",
+      cover: "https://i.ibb.co/X0J2Jtz/cover-01.jpg",
+      hasTitleInCover: true,
+      summary: "College ki ek shart ke kaaran tumne Ananya se pyaar ka natak kiya. Sach pata chalne par woh chali gayi, aur baad mein tumhe ehsaas hua ki pyaar sachha tha. 6 saal baad woh tumhari assistant ban kar saamne hai.",
       location: "Your CEO Cabin • 10:15 AM",
       short: "College ki ek shart, ek tuta dil… aur 6 saal baad woh tumhari assistant.",
       sceneDesc:
@@ -32,8 +33,9 @@
       id: "fake-shadi-real-pyaar",
       name: "Fake Shadi, Real Pyaar",
       genre: "Rom-Com",
-      cover: "",
-      placeholderBg: "linear-gradient(160deg, #432818 0%, #1f1714 60%, #09090b 100%)",
+      cover: "https://i.ibb.co/Y4tWQfcm/cover-02.jpg",
+      hasTitleInCover: true,
+      summary: "Apni family company bachane ke liye tumne bachpan ki rival Kavya se 6 mahine ki fake contract shadi ki — aur ab dono ki families ek hi ghar mein aa gayi hain!",
       location: "Sharma Villa Terrace • Evening",
       short: "Business bachane ke liye 6 mahine ki contract shadi — apne rival ke saath.",
       sceneDesc:
@@ -296,15 +298,18 @@
       const coverContent = story.cover
         ? `<img src="${escapeHtml(story.cover)}" alt="${escapeHtml(story.name)} cover" loading="lazy" />`
         : `<div class="cover-placeholder" style="background:${story.placeholderBg || 'linear-gradient(160deg,#222,#090909)'}"><span class="placeholder-initial">${escapeHtml(story.name[0])}</span><span class="placeholder-hint">Color cover soon</span></div>`;
+      const overlayHtml = story.hasTitleInCover
+        ? ""
+        : `<div class="cover-gradient"></div>
+          <div class="cover-overlay-text">
+            <h4>${escapeHtml(story.name)}</h4>
+          </div>`;
       card.innerHTML = `
         <div class="cover-wrap">
           ${coverContent}
-          <div class="cover-gradient"></div>
           <span class="genre-tag">${escapeHtml(story.genre)}</span>
           <span class="cast-count-badge">${story.cast.length} Cast</span>
-          <div class="cover-overlay-text">
-            <h4>${escapeHtml(story.name)}</h4>
-          </div>
+          ${overlayHtml}
         </div>
         <div class="story-meta-bottom">
           <p>${escapeHtml(story.short)}</p>
@@ -330,8 +335,9 @@
     $("chatTitle").textContent = story.name;
     $("chatSubtitle").textContent = `${story.genre} • ${settings.language}`;
 
-    // Populate FIXED World & Scene Box
+    // Populate FIXED Story Summary & Starting Scene Box (same for every user)
     $("sceneLocation").textContent = story.location;
+    $("sceneSummary").textContent = story.summary || story.short;
     $("sceneDesc").textContent = story.sceneDesc;
     const castRow = $("castRow");
     castRow.innerHTML = "";
@@ -426,7 +432,7 @@
   function buildSystemPrompt(story) {
     const langRule =
       settings.language === "Hinglish"
-        ? "Write strictly in natural, vivid Hinglish (Hindi in Roman/English letters mixed naturally with simple English)."
+        ? "Write strictly in natural, everyday spoken Hinglish like young Indians actually talk (simple Hindi in Roman letters mixed naturally with English). Avoid awkward literal translations or weird idioms."
         : settings.language === "Hindi"
         ? "Write strictly in natural Hindi (Devanagari script)."
         : "Write strictly in natural, vivid English.";

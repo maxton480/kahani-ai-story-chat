@@ -481,6 +481,12 @@ html, body {
   flex-shrink: 0;
 }
 
+.scene-meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .scene-label-row {
   display: flex;
   align-items: center;
@@ -495,6 +501,18 @@ html, body {
   color: #000000;
   background: #ffffff;
   padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.scene-label-subtle {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #d4d4d4;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 1px 6px;
   border-radius: 4px;
 }
 

@@ -666,7 +666,7 @@ Other Character: "Realistic reaction or teasing/emotional line."
       if (link && link.startsWith("http")) {
         window.open(link, "_blank", "noopener,noreferrer");
       } else {
-        showToast("Razorpay checkout jald activate hoga — abhi rewarded ads se free messages pao!");
+        showToast("Pro upgrade jald activate hoga — abhi rewarded ads se free messages pao!");
       }
     });
 

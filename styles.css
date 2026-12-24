@@ -989,6 +989,134 @@ html, body {
   text-decoration: underline;
 }
 
+/* Mandatory Google Login Gate */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.1) 0%, transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.04) 1px, transparent 0) 0 0 / 22px 22px,
+    #000000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 300;
+}
+
+.auth-overlay.show {
+  display: flex;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 24px;
+  padding: 32px 24px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  margin-bottom: 2px;
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.auth-card p {
+  font-size: 13.5px;
+  color: #a8a8a8;
+  line-height: 1.5;
+  max-width: 92%;
+}
+
+.google-btn-wrap {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.auth-error {
+  font-size: 12px;
+  color: #d4d4d4;
+  min-height: 16px;
+}
+
+.auth-legal {
+  margin-top: 6px;
+  padding-top: 12px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+
+/* Signed-in Profile inside Preferences */
+.user-profile-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #121212;
+  border: 1px solid var(--border);
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.user-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-meta strong {
+  font-size: 13.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-meta span {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.signout-btn {
+  padding: 6px 11px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
 /* Anti-AdBlock Gate */
 .adblock-overlay {
   position: fixed;

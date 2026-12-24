@@ -1,6 +1,7 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
   const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
+  const GOOGLE_CLIENT_ID = "458522211916-co7nd8c54v6ru0rab9811ds3mi6ldnt7.apps.googleusercontent.com";
   const DAILY_FREE_LIMIT = 10;
   const AD_REWARD_COUNT = 5;
 
@@ -17,6 +18,7 @@
     settings: "kahani_settings_v3",
     chats: "kahani_worlds_chats_v2",
     quota: "kahani_quota_v3",
+    user: "kahani_user_v1",
   };
 
   // 10 Modern, Relatable, Addictive Multi-Character Hinglish Story Worlds
@@ -192,8 +194,108 @@
 
   let chats = loadJSON(STORAGE_KEYS.chats, {});
   let quota = loadQuota();
+  let currentUser = loadValidUser();
   let activeStory = null;
   let isGenerating = false;
+
+  function decodeJwtPayload(token) {
+    try {
+      const part = String(token || "").split(".")[1];
+      if (!part) return null;
+      const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
+  }
+
+  function loadValidUser() {
+    const saved = loadJSON(STORAGE_KEYS.user, null);
+    if (!saved || !saved.email) return null;
+    if (saved.exp && Date.now() > saved.exp * 1000) {
+      localStorage.removeItem(STORAGE_KEYS.user);
+      return null;
+    }
+    return saved;
+  }
+
+  function updateAuthUI() {
+    const overlay = $("authOverlay");
+    if (currentUser) {
+      overlay.classList.remove("show");
+      $("userName").textContent = currentUser.name || "Kahani Reader";
+      $("userEmail").textContent = currentUser.email || "";
+      $("userAvatar").src = currentUser.picture || "logo.jpg";
+    } else {
+      overlay.classList.add("show");
+      initGoogleButton();
+    }
+  }
+
+  function handleGoogleCredential(response) {
+    const payload = decodeJwtPayload(response?.credential);
+    if (!payload || !payload.email) {
+      $("authError").textContent = "Sign-in failed. Please try again.";
+      return;
+    }
+    currentUser = {
+      sub: payload.sub,
+      name: payload.name || payload.email.split("@")[0],
+      email: payload.email,
+      picture: payload.picture || "",
+      exp: payload.exp || Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
+    };
+    saveJSON(STORAGE_KEYS.user, currentUser);
+    $("authError").textContent = "";
+    updateAuthUI();
+    showToast(`Welcome, ${currentUser.name}!`);
+  }
+
+  let googleInitDone = false;
+  function initGoogleButton() {
+    const wrap = $("googleBtnWrap");
+    if (!wrap) return;
+    const render = () => {
+      if (!window.google?.accounts?.id) return false;
+      if (!googleInitDone) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: false,
+        });
+        googleInitDone = true;
+      }
+      wrap.innerHTML = "";
+      window.google.accounts.id.renderButton(wrap, {
+        theme: "filled_black",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        width: 280,
+      });
+      return true;
+    };
+
+    if (!render()) {
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        if (render() || tries > 25) {
+          clearInterval(timer);
+          if (tries > 25 && !window.google?.accounts?.id) {
+            $("authError").textContent = "Google Sign-In load nahi hua — internet check karke refresh karo.";
+          }
+        }
+      }, 250);
+    }
+  }
 
   function getAllStories() {
     return [...remoteStories, ...STORY_WORLDS];
@@ -513,6 +615,10 @@ Another Character: "Realistic reaction."
   }
 
   async function sendMessage(text) {
+    if (!currentUser) {
+      updateAuthUI();
+      return;
+    }
     if (!activeStory || isGenerating) return;
     const trimmed = text.trim();
     if (!trimmed) return;
@@ -673,6 +779,19 @@ Another Character: "Realistic reaction."
     $("brandHomeBtn").addEventListener("click", () => switchView("homeView"));
     $("backToHomeBtn").addEventListener("click", () => switchView("homeView"));
 
+    $("signOutBtn").addEventListener("click", () => {
+      if (!confirm("Sign out karna hai?")) return;
+      try {
+        window.google?.accounts?.id?.disableAutoSelect();
+      } catch {}
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.user);
+      closeModal("settingsModal");
+      switchView("homeView");
+      updateAuthUI();
+      showToast("Signed out.");
+    });
+
     $("openSettingsBtn").addEventListener("click", () => {
       $("settingLanguage").value = settings.language || "Hinglish";
       openModal("settingsModal");
@@ -818,6 +937,7 @@ Another Character: "Realistic reaction."
   updateUIStatus();
   bindEvents();
   registerSW();
+  updateAuthUI();
   loadRemoteStoriesAndConfig();
   detectAdBlockerOrBrave();
 })();

@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -121,6 +122,15 @@
         <button class="icon-btn close-modal" data-close="settingsModal">&times;</button>
       </div>
       <div class="modal-body">
+        <div class="user-profile-box" id="userProfileBox">
+          <img id="userAvatar" class="user-avatar" src="logo.jpg" alt="Profile" />
+          <div class="user-meta">
+            <strong id="userName">Guest</strong>
+            <span id="userEmail">Not signed in</span>
+          </div>
+          <button type="button" class="btn-secondary signout-btn" id="signOutBtn">Sign Out</button>
+        </div>
+
         <label>
           Story Language
           <select id="settingLanguage">
@@ -189,6 +199,22 @@
     </div>
   </div>
 
+  <!-- MANDATORY Google Login Gate -->
+  <div class="auth-overlay show" id="authOverlay" aria-modal="true" role="dialog">
+    <div class="auth-card">
+      <img src="logo.jpg" alt="Kahani Logo" class="auth-logo" />
+      <h2>Welcome to Kahani</h2>
+      <p>Continue with your Google account to enter interactive Hinglish story worlds.</p>
+      <div class="google-btn-wrap" id="googleBtnWrap"></div>
+      <p class="auth-error" id="authError"></p>
+      <div class="legal-footer auth-legal">
+        <a href="privacy.html">Privacy Policy</a>
+        <span>•</span>
+        <a href="terms.html">Terms of Use</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Anti-AdBlock / Brave Shields Gate (Skipped for Pro users) -->
   <div class="adblock-overlay" id="adblockOverlay" aria-hidden="true">
     <div class="adblock-card">
@@ -204,6 +230,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

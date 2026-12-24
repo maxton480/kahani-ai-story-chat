@@ -354,12 +354,12 @@
 
     const htmlParts = [];
     rawLines.forEach((line) => {
-      // Match "Character Name: dialogue..." (supports multi-word names like "Yuvraj Veer:", "Dr. Kavya:", "Baba Mohan:")
+      // Match "Character Name:" or "Character Name (softly):"
       const cleanLine = line.replace(/^\*\*([^*]+)\*\*:/, "$1:");
-      const speakerMatch = cleanLine.match(/^([A-Za-z][A-Za-z.\s]{1,26}):\s*(.+)$/);
+      const speakerMatch = cleanLine.match(/^([A-Za-z][A-Za-z.\s()]{1,38}):\s*(.+)$/);
 
       if (speakerMatch) {
-        const speaker = speakerMatch[1].trim();
+        const speaker = speakerMatch[1].replace(/\([^)]*\)/g, "").trim();
         const dialogue = speakerMatch[2].trim();
         htmlParts.push(
           `<div class="dialogue-block">
@@ -439,9 +439,10 @@ Showrunner / Novelist Storytelling Rules (CRITICAL — Read Carefully):
   - Move the plot forward! Locations can shift naturally (office → elevator → corridor → rainy street → café → home → next morning).
   - Introduce unexpected subplots, interruptions, phone calls, secrets, and consequences based on the user's actions.
 - **FORMAT & LENGTH:**
-  - Make every reply emotionally REAL, vivid, and moderately detailed (around 90 to 160 words).
+  - Make every reply emotionally REAL, vivid, and moderately detailed (around 85 to 135 words total). Always finish your last sentence completely.
+  - Never confuse the user (protagonist) with supporting characters — address the user as "tum"/"aap" or "Sir/Ma'am", NOT by another character's name!
   - Use 2 short narration beats (*wrapped in asterisks*) describing atmosphere, camera-like visuals, body language, pauses, eye contact, and movement.
-  - Use 1 to 3 realistic character dialogue lines in this exact format:
+  - Use 1 to 3 realistic character dialogue lines in this exact format (no parentheses after the speaker name):
 *Narration describing the scene, movement, or tension.*
 
 Character Name: "Natural spoken dialogue line."

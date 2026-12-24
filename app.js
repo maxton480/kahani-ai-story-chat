@@ -430,7 +430,7 @@
     $("chatCoverThumb").src = story.cover || "logo.jpg";
     $("chatCoverThumb").alt = `${story.name} cover`;
     $("chatTitle").textContent = story.name;
-    $("chatSubtitle").textContent = `${story.genre} • ${story.location}`;
+    $("chatSubtitle").textContent = `${story.genre} • ${settings.language}`;
 
     renderMessages();
     switchView("chatView");
@@ -540,6 +540,10 @@ Showrunner / Novelist Storytelling Rules (CRITICAL — Read Carefully):
 - **SCENE & TIME PROGRESSION:**
   - Move the plot forward! Locations can shift naturally (office → elevator → corridor → rainy street → café → home → next morning).
   - Introduce unexpected subplots, interruptions, phone calls, secrets, and consequences based on the user's actions.
+- **CONTINUITY & GRAMMAR (Strictly Follow):**
+  - Stay consistent with the previous turn: if the user ordered chai, serve chai (not coffee); if a character's phone rings, have the caller speak to THAT character (not the wrong person); do not ignore an event that already happened.
+  - Keep every character's Hindi verb gender consistent from start to finish of the sentence (never switch masculine/feminine mid-sentence).
+  - Never invent awkward literal translations or weird words ("safed professionalism", "urgent urgency").
 - **FORMAT & LENGTH:**
   - Make every reply emotionally REAL, vivid, and moderately detailed (around 85 to 135 words total). Always finish your last sentence completely.
   - Never confuse the user (protagonist) with supporting characters — address the user as "tum"/"aap" or "Sir/Ma'am", NOT by another character's name!
@@ -870,7 +874,7 @@ Another Character: "Realistic reaction."
       settings.language = $("settingLanguage").value;
       saveJSON(STORAGE_KEYS.settings, settings);
       if (activeStory) {
-        $("chatSubtitle").textContent = `${activeStory.genre} • ${activeStory.location}`;
+        $("chatSubtitle").textContent = `${activeStory.genre} • ${settings.language}`;
       }
       closeModal("settingsModal");
       showToast(`Language set to ${settings.language}`);

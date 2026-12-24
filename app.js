@@ -484,10 +484,10 @@
     box.innerHTML = "";
     if (!activeStory) return;
 
-    // Single clean intro text at the top of the story (no separate section, no duplicate, no cast list)
+    // Single clean intro text at the top of the story (no location tag, no duplicate, no cast list)
     const intro = document.createElement("div");
     intro.className = "story-intro-text";
-    intro.innerHTML = `<span class="story-intro-loc">${escapeHtml(activeStory.location)}</span><p>${escapeHtml(activeStory.summary || activeStory.sceneDesc)}</p>`;
+    intro.innerHTML = `<p>${escapeHtml(activeStory.summary || activeStory.sceneDesc)}</p>`;
     box.appendChild(intro);
 
     const history = chats[activeStory.id] || [];

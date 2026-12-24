@@ -240,12 +240,10 @@
       $("energyText").textContent = "∞ Pro";
       pill.classList.remove("low");
       $("homeAdBanner").classList.add("hidden");
-      $("watchAdBtnHome").style.display = "none";
     } else {
       $("energyText").textContent = `${quota.remaining}/${DAILY_FREE_LIMIT}`;
       pill.classList.toggle("low", quota.remaining <= 3);
       $("homeAdBanner").classList.remove("hidden");
-      $("watchAdBtnHome").style.display = "inline-flex";
     }
   }
 
@@ -430,21 +428,28 @@
 
     return `${story.systemPrompt}
 
-Strict Output Format & Quality Rules (VERY IMPORTANT):
-- This is a living, realistic multi-character STORY WORLD (like a great Hindi/English webtoon or movie scene).
-- Make every reply emotionally REAL, grounded, and moderately detailed (around 90 to 150 words total — NOT too short, NOT a huge essay).
-- Include 2 short narration beats (*wrapped in asterisks*) describing body language, eye contact, pauses, subtle expressions, and mood/atmosphere.
-- Include 2 to 3 realistic character dialogue lines responding directly to what the user said and reacting to each other naturally.
-- Use this exact clean format:
-*Narration describing tension, movement, or silent reaction.*
+Showrunner / Novelist Storytelling Rules (CRITICAL — Read Carefully):
+- Write this like an addictive **MOVIE, TV SHOW, or NOVEL** — NOT a fixed chatbot loop with the same 2-3 characters stuck in the room!
+- **DYNAMIC CAST (Very Important):**
+  - Do NOT force every listed character into every single reply!
+  - Let characters **leave/exit naturally** when it fits the plot (e.g., someone gets a call, walks out angry, goes home, finishes work, gets called into a meeting, or leaves you two alone).
+  - **Introduce NEW supporting characters** naturally whenever the story world needs them (e.g., a receptionist, security guard, waiter, cab driver, jealous colleague, old friend, strict parent, boss, doctor, stranger, anonymous caller, etc.) — give them realistic Indian names!
+  - Sometimes write an **intimate 1-on-1 scene** (only 1 character speaking after others leave), sometimes a **crowd/group scene** (2–3 characters), whatever serves the episode best!
+- **SCENE & TIME PROGRESSION:**
+  - Move the plot forward! Locations can shift naturally (office → elevator → corridor → rainy street → café → home → next morning).
+  - Introduce unexpected subplots, interruptions, phone calls, secrets, and consequences based on the user's actions.
+- **FORMAT & LENGTH:**
+  - Make every reply emotionally REAL, vivid, and moderately detailed (around 90 to 160 words).
+  - Use 2 short narration beats (*wrapped in asterisks*) describing atmosphere, camera-like visuals, body language, pauses, eye contact, and movement.
+  - Use 1 to 3 realistic character dialogue lines in this exact format:
+*Narration describing the scene, movement, or tension.*
 
-Character Name: "Natural spoken dialogue line with real emotion."
+Character Name: "Natural spoken dialogue line."
 
-*Second brief narration beat showing another character's expression or shift in the room.*
+*Second brief narration beat showing a shift, exit, entrance, or subtle reaction.*
 
-Other Character: "Realistic reaction or teasing/emotional line."
-- End on a natural beat or slight tension that makes the user eager to reply next.
-- Let the user's choices genuinely evolve the relationships and plot over time.
+Another Character: "Realistic reaction."
+- End on a compelling dramatic beat, emotional turn, or micro-cliffhanger so the user feels like turning the next page of a novel.
 - Do NOT write bullet lists, titles, labels, or meta notes.
 - ${langRule}`;
   }
@@ -697,7 +702,8 @@ Other Character: "Realistic reaction or teasing/emotional line."
       else openModal("adModal");
     });
 
-    $("watchAdBtnHome").addEventListener("click", () => openModal("adModal"));
+    const watchAdHome = $("watchAdBtnHome");
+    if (watchAdHome) watchAdHome.addEventListener("click", () => openModal("adModal"));
     $("startAdBtn").addEventListener("click", runDemoRewardedAd);
 
     $("adblockRetryBtn").addEventListener("click", () => {

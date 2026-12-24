@@ -878,6 +878,79 @@ html, body {
   font-weight: 500;
 }
 
+/* Legal Footer */
+.legal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 10px;
+  font-size: 11px;
+  color: #737373;
+}
+
+.legal-footer a {
+  color: #a3a3a3;
+  text-decoration: none;
+}
+
+.legal-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Anti-AdBlock / Brave Shields Gate */
+.adblock-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.96);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 200;
+}
+
+.adblock-overlay.show {
+  display: flex;
+}
+
+.adblock-card {
+  width: 100%;
+  max-width: 390px;
+  background: #0e0e0e;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.adblock-card h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.adblock-card p {
+  font-size: 13.5px;
+  color: #d4d4d4;
+  line-height: 1.5;
+}
+
+.adblock-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 6px;
+}
+
 /* Toast */
 .toast {
   position: fixed;

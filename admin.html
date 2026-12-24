@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Kahani Studio — Admin</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=17" />
   <style>
     .admin-shell { max-width: 780px; min-height: 100dvh; margin: 0 auto; padding: 18px 16px 40px; }
     .admin-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
@@ -158,7 +158,11 @@
             <input type="url" id="mYearlyUrl" placeholder="https://rzp.io/..." />
           </div>
         </div>
-        <button class="btn-secondary" id="saveConfigBtn">Save Payment Links</button>
+        <div class="admin-field">
+          <label>Ad Direct Link URL (Monetag / PropellerAds / HilltopAds)</label>
+          <input type="url" id="mAdDirectLink" placeholder="https://..." />
+        </div>
+        <button class="btn-secondary" id="saveConfigBtn">Save Monetization Links</button>
       </div>
     </div>
   </div>
@@ -200,6 +204,7 @@
         if (data.config) {
           $("mMonthlyUrl").value = data.config.razorpayMonthlyUrl || "";
           $("mYearlyUrl").value = data.config.razorpayYearlyUrl || "";
+          $("mAdDirectLink").value = data.config.adDirectLinkUrl || "";
         }
         renderList();
         $("loginCard").classList.add("hidden");
@@ -337,9 +342,10 @@
             body: JSON.stringify({
               razorpayMonthlyUrl: $("mMonthlyUrl").value.trim(),
               razorpayYearlyUrl: $("mYearlyUrl").value.trim(),
+              adDirectLinkUrl: $("mAdDirectLink").value.trim(),
             }),
           });
-          toast("Payment links saved!");
+          toast("Monetization links saved!");
         } catch (err) {
           toast(err.message);
         }

@@ -4,10 +4,11 @@
   const DAILY_FREE_LIMIT = 10;
   const AD_REWARD_COUNT = 5;
 
-  // Replace/override anytime via Secret Admin Panel (admin.html) -> Payment Links
+  // Replace/override anytime via Secret Admin Panel (admin.html) -> Monetization Links
   let monetizationConfig = {
     razorpayMonthlyUrl: "",
     razorpayYearlyUrl: "",
+    adDirectLinkUrl: "",
   };
   let selectedPlan = "monthly";
   let remoteStories = [];
@@ -586,10 +587,17 @@ Other Character: "Realistic reaction or teasing/emotional line."
     const status = $("adSimStatus");
     if (btn.disabled) return;
 
+    const adUrl = (monetizationConfig.adDirectLinkUrl || "").trim();
+    const isRealAd = adUrl.startsWith("http");
+    if (isRealAd) {
+      window.open(adUrl, "_blank", "noopener,noreferrer");
+    }
+
     btn.disabled = true;
-    status.textContent = "Ad chal raha hai... please wait";
+    status.textContent = isRealAd ? "Sponsored page opened — 5s wait..." : "Ad chal raha hai... please wait";
     bar.style.width = "0%";
 
+    const stepMs = isRealAd ? 500 : 280;
     let pct = 0;
     const timer = setInterval(() => {
       pct += 10;
@@ -604,11 +612,55 @@ Other Character: "Realistic reaction or teasing/emotional line."
         showToast(`+${AD_REWARD_COUNT} free messages mil gaye!`);
         setTimeout(() => {
           closeModal("adModal");
-          status.textContent = "Ready to play (Demo 3s)";
+          status.textContent = "Ready to watch";
           bar.style.width = "0%";
         }, 700);
       }
-    }, 280);
+    }, stepMs);
+  }
+
+  async function detectAdBlockerOrBrave() {
+    if (settings.isPro) {
+      $("adblockOverlay").classList.remove("show");
+      return false;
+    }
+
+    let blocked = false;
+    // 1. Check Brave browser
+    try {
+      if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+        const isBrave = await navigator.brave.isBrave();
+        if (isBrave) {
+          $("adblockMsg").textContent =
+            "Brave Browser detect hua hai. Kahani free hai kyunki hum ads se chalte hain — please Brave Shields off karke Retry karo, ya Kahani Pro lelo (zero ads!).";
+          blocked = true;
+        }
+      }
+    } catch {}
+
+    // 2. Classic DOM bait test for ad-blocker extensions
+    if (!blocked) {
+      const bait = document.createElement("div");
+      bait.className = "adsbox ad-banner-bait pub_300x250 pub_300x250m text-ad";
+      bait.style.cssText =
+        "width:10px;height:10px;position:absolute;left:-9999px;top:-9999px;pointer-events:none;";
+      bait.innerHTML = "&nbsp;";
+      document.body.appendChild(bait);
+      await new Promise((r) => setTimeout(r, 120));
+      const style = window.getComputedStyle(bait);
+      if (
+        bait.offsetHeight === 0 ||
+        bait.offsetParent === null ||
+        style.display === "none" ||
+        style.visibility === "hidden"
+      ) {
+        blocked = true;
+      }
+      bait.remove();
+    }
+
+    $("adblockOverlay").classList.toggle("show", blocked);
+    return blocked;
   }
 
   function bindEvents() {
@@ -647,6 +699,14 @@ Other Character: "Realistic reaction or teasing/emotional line."
 
     $("watchAdBtnHome").addEventListener("click", () => openModal("adModal"));
     $("startAdBtn").addEventListener("click", runDemoRewardedAd);
+
+    $("adblockRetryBtn").addEventListener("click", () => {
+      window.location.reload();
+    });
+    $("adblockProBtn").addEventListener("click", () => {
+      $("adblockOverlay").classList.remove("show");
+      openModal("proModal");
+    });
 
     // Plan selection (Monthly ₹99 / Yearly ₹799)
     $("planCards").addEventListener("click", (e) => {
@@ -741,6 +801,7 @@ Other Character: "Realistic reaction or teasing/emotional line."
         monetizationConfig = {
           razorpayMonthlyUrl: data.config.razorpayMonthlyUrl || "",
           razorpayYearlyUrl: data.config.razorpayYearlyUrl || "",
+          adDirectLinkUrl: data.config.adDirectLinkUrl || "",
         };
       }
     } catch {}
@@ -751,4 +812,5 @@ Other Character: "Realistic reaction or teasing/emotional line."
   bindEvents();
   registerSW();
   loadRemoteStoriesAndConfig();
+  detectAdBlockerOrBrave();
 })();

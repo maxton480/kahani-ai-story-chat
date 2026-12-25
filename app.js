@@ -1,10 +1,10 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
   const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
-  const DEFAULT_AD_DIRECT_LINK = "https://asiafilm.org/4/e91127fd4fdf9bdc3ddd454621cb166d";
+  const DEFAULT_AD_DIRECT_LINK = "https://shrinkme.click/5BBegCq";
   const GOOGLE_CLIENT_ID = "458522211916-co7nd8c54v6ru0rab9811ds3mi6ldnt7.apps.googleusercontent.com";
   const DAILY_FREE_LIMIT = 10;
-  const AD_REWARD_COUNT = 5;
+  const AD_REWARD_COUNT = 10;
 
   // Replace/override anytime via Secret Admin Panel (admin.html) -> Monetization Links
   let monetizationConfig = {
@@ -700,40 +700,48 @@ Another Character: "Realistic reaction."
 
   function runDemoRewardedAd() {
     const btn = $("startAdBtn");
-    const bar = $("adProgress");
     const status = $("adSimStatus");
     if (btn.disabled) return;
 
     const adUrl = (monetizationConfig.adDirectLinkUrl || "").trim();
-    const isRealAd = adUrl.startsWith("http");
-    if (isRealAd) {
-      window.open(adUrl, "_blank", "noopener,noreferrer");
+    if (!adUrl.startsWith("http")) {
+      showToast("Reward link configured nahi hai.");
+      return;
     }
 
-    btn.disabled = true;
-    status.textContent = isRealAd ? "Sponsored page opened — 5s wait..." : "Ad chal raha hai... please wait";
-    bar.style.width = "0%";
+    // Mark pending reward timestamp (prevents bookmarking ?reward=kahani10 for free spam)
+    try {
+      localStorage.setItem("kahani_reward_pending_v1", String(Date.now()));
+    } catch {}
 
-    const stepMs = isRealAd ? 500 : 280;
-    let pct = 0;
-    const timer = setInterval(() => {
-      pct += 10;
-      bar.style.width = `${pct}%`;
-      if (pct >= 100) {
-        clearInterval(timer);
+    btn.disabled = true;
+    status.textContent = "Opening short link... complete karke wapas aao!";
+    window.location.href = adUrl;
+  }
+
+  function checkRewardReturn() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("reward") !== "kahani10") return;
+
+      const pendingTs = Number(localStorage.getItem("kahani_reward_pending_v1") || 0);
+      localStorage.removeItem("kahani_reward_pending_v1");
+
+      // Clean URL immediately so refresh never double-credits
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      const maxAgeMs = 20 * 60 * 1000; // 20 minutes window
+      if (pendingTs > 0 && Date.now() - pendingTs <= maxAgeMs) {
+        quota = loadQuota();
         quota.remaining += AD_REWARD_COUNT;
         saveJSON(STORAGE_KEYS.quota, quota);
         updateUIStatus();
-        status.textContent = `Done! +${AD_REWARD_COUNT} messages add ho gaye`;
-        btn.disabled = false;
-        showToast(`+${AD_REWARD_COUNT} free messages mil gaye!`);
-        setTimeout(() => {
-          closeModal("adModal");
-          status.textContent = "Ready to watch";
-          bar.style.width = "0%";
-        }, 700);
+        showToast(`+${AD_REWARD_COUNT} free messages unlocked!`);
+      } else {
+        showToast("Reward verify karne ke liye app ke andar se Unlock button dabao.");
       }
-    }, stepMs);
+    } catch {}
   }
 
   async function detectAdBlockerOrBrave() {
@@ -942,6 +950,7 @@ Another Character: "Realistic reaction."
   updateUIStatus();
   bindEvents();
   registerSW();
+  checkRewardReturn();
   updateAuthUI();
   loadRemoteStoriesAndConfig();
   detectAdBlockerOrBrave();

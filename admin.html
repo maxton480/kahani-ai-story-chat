@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Kahani Studio — Admin</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <style>
     .admin-shell { max-width: 780px; min-height: 100dvh; margin: 0 auto; padding: 18px 16px 40px; }
     .admin-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
@@ -29,7 +29,7 @@
     .story-list { display: flex; flex-direction: column; gap: 10px; }
     .story-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: #141414; border: 1px solid var(--border); }
     .story-row-meta { min-width: 0; flex: 1; }
-    .story-row-meta strong { display: block; font-size: 14px; color: #fff; }
+    .story-row-meta strong { display: block; font-size: 14px; color: #fff; word-break: break-all; }
     .story-row-meta span { font-size: 11.5px; color: #a3a3a3; }
     .row-actions { display: flex; gap: 6px; }
     .hidden { display: none !important; }
@@ -67,6 +67,38 @@
 
     <!-- DASHBOARD -->
     <div id="dashboard" class="hidden">
+      <!-- 1. DIRECT UPI SUBSCRIPTION SETTINGS -->
+      <div class="admin-card">
+        <h2>Direct UPI Subscription Settings</h2>
+        <p class="field-note small">Zero gateway fee, zero PAN signup! User tumhari UPI ID par ₹30 pay karke screenshot DM karega.</p>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label>Your UPI ID (PhonePe / GPay / Paytm / FamPay)</label>
+            <input type="text" id="mUpiId" placeholder="yourname@ybl" />
+          </div>
+          <div class="admin-field">
+            <label>Contact Link (Instagram / Telegram / WhatsApp)</label>
+            <input type="url" id="mContactUrl" placeholder="https://instagram.com/yourhandle" />
+          </div>
+        </div>
+        <button class="btn-primary" id="saveConfigBtn">Save UPI Settings</button>
+      </div>
+
+      <!-- 2. PRO UNLOCK CODE GENERATOR -->
+      <div class="admin-card">
+        <h2>Pro Unlock Code Generator</h2>
+        <p class="field-note small">Payment milne ke baad yahan se 1-click single-use Unlock Code banao aur user ko DM kar do!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="genPlan" style="padding:10px 12px;border-radius:10px;background:#141414;color:#fff;border:1px solid var(--border);">
+            <option value="monthly">Monthly — ₹30 (30 Days)</option>
+            <option value="yearly">Yearly — ₹299 (365 Days)</option>
+          </select>
+          <button class="btn-primary" id="genCodeBtn">+ Generate Pro Code</button>
+        </div>
+        <div class="story-list" id="codesList"></div>
+      </div>
+
+      <!-- 3. ADD / EDIT STORY WORLD -->
       <div class="admin-card">
         <h2 id="formHeading">Add New Story World</h2>
         <form id="storyForm" style="display:flex;flex-direction:column;gap:11px;">
@@ -95,18 +127,13 @@
 
           <div class="admin-grid">
             <div class="admin-field">
-              <label>Location / Time *</label>
-              <input type="text" id="fLocation" placeholder="e.g. Rainy Cafe • 8:30 PM" required />
-            </div>
-            <div class="admin-field">
               <label>ImgBB Cover URL (optional)</label>
               <input type="url" id="fCover" placeholder="https://i.ibb.co/..." />
             </div>
-          </div>
-
-          <div class="admin-field">
-            <label>Short Card Hook (1 line) *</label>
-            <input type="text" id="fShort" placeholder="Home card par dikhne wali 1 line..." required />
+            <div class="admin-field">
+              <label>Short Card Hook (1 line) *</label>
+              <input type="text" id="fShort" placeholder="Home card par dikhne wali 1 line..." required />
+            </div>
           </div>
 
           <div class="admin-field">
@@ -116,11 +143,11 @@
 
           <div class="admin-field">
             <label>AI World &amp; Characters Prompt (Hidden from users!) *</label>
-            <textarea id="fPrompt" rows="4" placeholder="Describe the world, all characters, their gender/personality, and tone..." required></textarea>
+            <textarea id="fPrompt" rows="4" placeholder="Describe the world, characters, gender/personality, and tone..." required></textarea>
           </div>
 
           <div class="admin-field">
-            <label>Opening Scene (Pehla message — Narration in *...*, Character: "...") *</label>
+            <label>Opening Scene (*narration*, Name: "dialogue") *</label>
             <textarea id="fOpening" rows="4" placeholder='*Scene narration...*&#10;&#10;Riya: "Dialogue..."' required></textarea>
           </div>
 
@@ -136,33 +163,13 @@
         </form>
       </div>
 
+      <!-- 4. PUBLISHED CUSTOM STORIES -->
       <div class="admin-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2>Published Custom Stories</h2>
           <button class="btn-secondary" id="refreshBtn">Refresh</button>
         </div>
-        <p class="field-note small">Yeh stories seedha Cloudflare KV se live load hoti hain — bina GitHub push kiye saare users ko turant dikhti hain!</p>
         <div class="story-list" id="storyList"></div>
-      </div>
-
-      <div class="admin-card">
-        <h2>Monetization Config (Live Settings)</h2>
-        <p class="field-note small">Apna Razorpay payment link aur Adsterra/AdSense details save karo (optional).</p>
-        <div class="admin-grid">
-          <div class="admin-field">
-            <label>Razorpay Monthly Link (₹30/mo)</label>
-            <input type="url" id="mMonthlyUrl" placeholder="https://rzp.io/..." />
-          </div>
-          <div class="admin-field">
-            <label>Razorpay Yearly Link (₹299/yr)</label>
-            <input type="url" id="mYearlyUrl" placeholder="https://rzp.io/..." />
-          </div>
-        </div>
-        <div class="admin-field">
-          <label>Ad Direct Link URL (Monetag / PropellerAds / HilltopAds)</label>
-          <input type="url" id="mAdDirectLink" placeholder="https://..." />
-        </div>
-        <button class="btn-secondary" id="saveConfigBtn">Save Monetization Links</button>
       </div>
     </div>
   </div>
@@ -175,6 +182,7 @@
       const $ = (id) => document.getElementById(id);
       let adminKey = sessionStorage.getItem("kahani_admin_key") || "";
       let stories = [];
+      let codes = [];
 
       function toast(msg) {
         const t = $("toast");
@@ -199,18 +207,56 @@
       }
 
       async function loadDashboard() {
-        const data = await api("/admin/stories", { method: "GET" });
+        const [data, codesData] = await Promise.all([
+          api("/admin/stories", { method: "GET" }),
+          api("/admin/codes", { method: "GET" }).catch(() => ({ codes: [] })),
+        ]);
         stories = Array.isArray(data.stories) ? data.stories : [];
+        codes = Array.isArray(codesData.codes) ? codesData.codes : [];
         if (data.config) {
-          $("mMonthlyUrl").value = data.config.razorpayMonthlyUrl || "";
-          $("mYearlyUrl").value = data.config.razorpayYearlyUrl || "";
-          $("mAdDirectLink").value = data.config.adDirectLinkUrl || "";
+          $("mUpiId").value = data.config.upiId || "";
+          $("mContactUrl").value = data.config.contactUrl || "";
         }
         renderList();
+        renderCodes();
         $("loginCard").classList.add("hidden");
         $("dashboard").classList.remove("hidden");
         $("logoutBtn").classList.remove("hidden");
         $("connStatus").textContent = "Unlocked";
+      }
+
+      function renderCodes() {
+        const box = $("codesList");
+        box.innerHTML = "";
+        if (codes.length === 0) {
+          box.innerHTML = '<p class="field-note small">Abhi koi Pro code generate nahi hua hai.</p>';
+          return;
+        }
+        codes.slice(0, 20).forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "story-row";
+          const status = c.used ? `Used by ${c.usedBy || "user"}` : "Unused • Ready";
+          row.innerHTML = `
+            <div class="story-row-meta">
+              <strong>${escapeHtml(c.code)}</strong>
+              <span>${c.plan === "yearly" ? "Yearly ₹299" : "Monthly ₹30"} • ${escapeHtml(status)}</span>
+            </div>
+            <div class="row-actions">
+              <button class="btn-secondary" data-copy="${escapeHtml(c.code)}">Copy</button>
+            </div>
+          `;
+          box.appendChild(row);
+        });
+        box.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(btn.dataset.copy);
+              toast(`Copied: ${btn.dataset.copy}`);
+            } catch {
+              toast(btn.dataset.copy);
+            }
+          });
+        });
       }
 
       function renderList() {
@@ -226,7 +272,7 @@
           row.innerHTML = `
             <div class="story-row-meta">
               <strong>${escapeHtml(s.name)}</strong>
-              <span>${escapeHtml(s.genre)} • ${escapeHtml(s.location || "")}</span>
+              <span>${escapeHtml(s.genre)}</span>
             </div>
             <div class="row-actions">
               <button class="btn-secondary" data-edit="${escapeHtml(s.id)}">Edit</button>
@@ -243,7 +289,6 @@
             $("editId").value = s.id;
             $("fName").value = s.name || "";
             $("fGenre").value = s.genre || "Romance";
-            $("fLocation").value = s.location || "";
             $("fCover").value = s.cover || "";
             $("fShort").value = s.short || "";
             $("fSummary").value = s.summary || "";
@@ -307,6 +352,34 @@
         $("connStatus").textContent = "Locked";
       });
 
+      $("saveConfigBtn").addEventListener("click", async () => {
+        try {
+          await api("/admin/config", {
+            method: "POST",
+            body: JSON.stringify({
+              upiId: $("mUpiId").value.trim(),
+              contactUrl: $("mContactUrl").value.trim(),
+            }),
+          });
+          toast("UPI settings saved!");
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      $("genCodeBtn").addEventListener("click", async () => {
+        try {
+          const out = await api("/admin/codes", {
+            method: "POST",
+            body: JSON.stringify({ plan: $("genPlan").value }),
+          });
+          toast(`Generated: ${out.code.code}`);
+          await loadDashboard();
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
       $("cancelEditBtn").addEventListener("click", resetForm);
       $("refreshBtn").addEventListener("click", () => loadDashboard().then(() => toast("Refreshed!")).catch((e) => toast(e.message)));
 
@@ -317,7 +390,6 @@
           id,
           name: $("fName").value.trim(),
           genre: $("fGenre").value,
-          location: $("fLocation").value.trim(),
           cover: $("fCover").value.trim(),
           hasTitleInCover: $("fHasTitle").checked,
           short: $("fShort").value.trim(),
@@ -330,22 +402,6 @@
           toast("Story saved & live for all users!");
           resetForm();
           await loadDashboard();
-        } catch (err) {
-          toast(err.message);
-        }
-      });
-
-      $("saveConfigBtn").addEventListener("click", async () => {
-        try {
-          await api("/admin/config", {
-            method: "POST",
-            body: JSON.stringify({
-              razorpayMonthlyUrl: $("mMonthlyUrl").value.trim(),
-              razorpayYearlyUrl: $("mYearlyUrl").value.trim(),
-              adDirectLinkUrl: $("mAdDirectLink").value.trim(),
-            }),
-          });
-          toast("Monetization links saved!");
         } catch (err) {
           toast(err.message);
         }

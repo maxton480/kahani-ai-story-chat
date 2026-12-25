@@ -1,16 +1,13 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
   const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
-  const DEFAULT_AD_DIRECT_LINK = "https://shrinkme.click/5BBegCq";
   const GOOGLE_CLIENT_ID = "458522211916-co7nd8c54v6ru0rab9811ds3mi6ldnt7.apps.googleusercontent.com";
   const DAILY_FREE_LIMIT = 10;
-  const AD_REWARD_COUNT = 10;
 
-  // Replace/override anytime via Secret Admin Panel (admin.html) -> Monetization Links
+  // Editable anytime via Secret Admin Panel (admin.html) -> Direct UPI Settings
   let monetizationConfig = {
-    razorpayMonthlyUrl: "",
-    razorpayYearlyUrl: "",
-    adDirectLinkUrl: DEFAULT_AD_DIRECT_LINK,
+    upiId: "",
+    contactUrl: "",
   };
   let selectedPlan = "monthly";
   let remoteStories = [];
@@ -191,7 +188,15 @@
   let settings = loadJSON(STORAGE_KEYS.settings, {
     language: "Hinglish",
     isPro: false,
+    proExpiresAt: 0,
   });
+
+  // Auto-expire Pro cleanly if expiry date passed
+  if (settings.isPro && settings.proExpiresAt && Date.now() > settings.proExpiresAt) {
+    settings.isPro = false;
+    settings.proExpiresAt = 0;
+    saveJSON(STORAGE_KEYS.settings, settings);
+  }
 
   let chats = loadJSON(STORAGE_KEYS.chats, {});
   let quota = loadQuota();
@@ -342,11 +347,13 @@
     if (settings.isPro) {
       $("energyText").textContent = "∞ Pro";
       pill.classList.remove("low");
-      $("homeAdBanner").classList.add("hidden");
     } else {
       $("energyText").textContent = `${quota.remaining}/${DAILY_FREE_LIMIT}`;
       pill.classList.toggle("low", quota.remaining <= 3);
-      $("homeAdBanner").classList.remove("hidden");
+    }
+    const upiEl = $("upiIdDisplay");
+    if (upiEl) {
+      upiEl.textContent = monetizationConfig.upiId || "UPI ID coming soon";
     }
   }
 
@@ -610,7 +617,8 @@ Another Character: "Realistic reaction."
     if (settings.isPro) return true;
     quota = loadQuota();
     if (quota.remaining <= 0) {
-      openModal("adModal");
+      openModal("proModal");
+      showToast("Aaj ke 10 free messages khatam! Unlimited ke liye Pro lo.");
       return false;
     }
     quota.remaining -= 1;
@@ -698,94 +706,45 @@ Another Character: "Realistic reaction."
     el.style.height = Math.min(el.scrollHeight, 110) + "px";
   }
 
-  function runDemoRewardedAd() {
-    const btn = $("startAdBtn");
-    const status = $("adSimStatus");
-    if (btn.disabled) return;
-
-    const adUrl = (monetizationConfig.adDirectLinkUrl || "").trim();
-    if (!adUrl.startsWith("http")) {
-      showToast("Reward link configured nahi hai.");
+  async function redeemProCode(code) {
+    const cleaned = String(code || "").trim().toUpperCase();
+    if (!cleaned) {
+      showToast("Unlock code enter karo!");
       return;
     }
-
-    // Mark pending reward timestamp (prevents bookmarking ?reward=kahani10 for free spam)
-    try {
-      localStorage.setItem("kahani_reward_pending_v1", String(Date.now()));
-    } catch {}
-
+    const btn = $("redeemBtn");
+    const status = $("redeemStatus");
     btn.disabled = true;
-    status.textContent = "Opening short link... complete karke wapas aao!";
-    window.location.href = adUrl;
-  }
-
-  function checkRewardReturn() {
+    status.textContent = "Checking code...";
     try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("reward") !== "kahani10") return;
-
-      const pendingTs = Number(localStorage.getItem("kahani_reward_pending_v1") || 0);
-      localStorage.removeItem("kahani_reward_pending_v1");
-
-      // Clean URL immediately so refresh never double-credits
-      const cleanUrl = window.location.pathname + window.location.hash;
-      window.history.replaceState({}, document.title, cleanUrl);
-
-      const maxAgeMs = 20 * 60 * 1000; // 20 minutes window
-      if (pendingTs > 0 && Date.now() - pendingTs <= maxAgeMs) {
-        quota = loadQuota();
-        quota.remaining += AD_REWARD_COUNT;
-        saveJSON(STORAGE_KEYS.quota, quota);
-        updateUIStatus();
-        showToast(`+${AD_REWARD_COUNT} free messages unlocked!`);
-      } else {
-        showToast("Reward verify karne ke liye app ke andar se Unlock button dabao.");
+      const res = await fetch(`${DEFAULT_PROXY_URL}/redeem-code`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: cleaned,
+          email: currentUser?.email || "guest",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        status.textContent = data.error || "Invalid or already used code.";
+        showToast(data.error || "Invalid code.");
+        return;
       }
-    } catch {}
-  }
-
-  async function detectAdBlockerOrBrave() {
-    if (settings.isPro) {
-      $("adblockOverlay").classList.remove("show");
-      return false;
+      settings.isPro = true;
+      settings.proExpiresAt = data.expiresAt || Date.now() + 30 * 24 * 60 * 60 * 1000;
+      saveJSON(STORAGE_KEYS.settings, settings);
+      updateUIStatus();
+      $("unlockCodeInput").value = "";
+      status.textContent = "Kahani Pro active! Unlimited messages unlocked.";
+      showToast("Kahani Pro Activated!");
+      setTimeout(() => closeModal("proModal"), 900);
+    } catch {
+      status.textContent = "Network error — please try again.";
+      showToast("Connection failed.");
+    } finally {
+      btn.disabled = false;
     }
-
-    let blocked = false;
-    // 1. Check Brave browser
-    try {
-      if (navigator.brave && typeof navigator.brave.isBrave === "function") {
-        const isBrave = await navigator.brave.isBrave();
-        if (isBrave) {
-          $("adblockMsg").textContent =
-            "Brave Browser detect hua hai. Kahani free hai kyunki hum ads se chalte hain — please Brave Shields off karke Retry karo, ya Kahani Pro lelo (zero ads!).";
-          blocked = true;
-        }
-      }
-    } catch {}
-
-    // 2. Classic DOM bait test for ad-blocker extensions
-    if (!blocked) {
-      const bait = document.createElement("div");
-      bait.className = "adsbox ad-banner-bait pub_300x250 pub_300x250m text-ad";
-      bait.style.cssText =
-        "width:10px;height:10px;position:absolute;left:-9999px;top:-9999px;pointer-events:none;";
-      bait.innerHTML = "&nbsp;";
-      document.body.appendChild(bait);
-      await new Promise((r) => setTimeout(r, 120));
-      const style = window.getComputedStyle(bait);
-      if (
-        bait.offsetHeight === 0 ||
-        bait.offsetParent === null ||
-        style.display === "none" ||
-        style.visibility === "hidden"
-      ) {
-        blocked = true;
-      }
-      bait.remove();
-    }
-
-    $("adblockOverlay").classList.toggle("show", blocked);
-    return blocked;
   }
 
   function bindEvents() {
@@ -823,31 +782,42 @@ Another Character: "Realistic reaction."
       showToast("All chats cleared.");
     });
 
-    $("openProBtn").addEventListener("click", () => openModal("proModal"));
-    $("removeAdsBannerBtn").addEventListener("click", () => openModal("proModal"));
-    $("adToProBtn").addEventListener("click", () => {
-      closeModal("adModal");
+    $("openProBtn").addEventListener("click", () => {
+      updateUIStatus();
       openModal("proModal");
     });
 
     $("energyPill").addEventListener("click", () => {
       if (settings.isPro) showToast("Kahani Pro active — Unlimited messages!");
-      else openModal("adModal");
+      else {
+        updateUIStatus();
+        openModal("proModal");
+      }
     });
 
-    const watchAdHome = $("watchAdBtnHome");
-    if (watchAdHome) watchAdHome.addEventListener("click", () => openModal("adModal"));
-    $("startAdBtn").addEventListener("click", runDemoRewardedAd);
-
-    $("adblockRetryBtn").addEventListener("click", () => {
-      window.location.reload();
+    $("copyUpiBtn").addEventListener("click", async () => {
+      if (!monetizationConfig.upiId) {
+        showToast("UPI ID abhi set nahi hui hai.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(monetizationConfig.upiId);
+        showToast(`UPI ID copied: ${monetizationConfig.upiId}`);
+      } catch {
+        showToast(monetizationConfig.upiId);
+      }
     });
-    $("adblockProBtn").addEventListener("click", () => {
-      $("adblockOverlay").classList.remove("show");
-      openModal("proModal");
+
+    $("contactForProBtn").addEventListener("click", () => {
+      const url = (monetizationConfig.contactUrl || "").trim();
+      if (url.startsWith("http")) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        showToast("Contact link jald add hoga — payment screenshot save rakhein!");
+      }
     });
 
-    // Plan selection (Monthly ₹99 / Yearly ₹799)
+    // Plan selection (Monthly ₹30 / Yearly ₹299)
     $("planCards").addEventListener("click", (e) => {
       const card = e.target.closest(".plan-card");
       if (!card) return;
@@ -855,18 +825,13 @@ Another Character: "Realistic reaction."
       document.querySelectorAll("#planCards .plan-card").forEach((c) => {
         c.classList.toggle("active-plan", c === card);
       });
+      const priceEl = $("selectedPriceText");
+      if (priceEl) priceEl.textContent = selectedPlan === "yearly" ? "₹299" : "₹30";
     });
 
-    $("subscribeBtn").addEventListener("click", () => {
-      const link =
-        selectedPlan === "yearly"
-          ? monetizationConfig.razorpayYearlyUrl
-          : monetizationConfig.razorpayMonthlyUrl;
-      if (link && link.startsWith("http")) {
-        window.open(link, "_blank", "noopener,noreferrer");
-      } else {
-        showToast("Pro upgrade jald activate hoga — abhi rewarded ads se free messages pao!");
-      }
+    $("redeemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      redeemProCode($("unlockCodeInput").value);
     });
 
     document.querySelectorAll(".close-modal").forEach((btn) => {
@@ -938,10 +903,10 @@ Another Character: "Realistic reaction."
       }
       if (data.config && typeof data.config === "object") {
         monetizationConfig = {
-          razorpayMonthlyUrl: data.config.razorpayMonthlyUrl || "",
-          razorpayYearlyUrl: data.config.razorpayYearlyUrl || "",
-          adDirectLinkUrl: data.config.adDirectLinkUrl || DEFAULT_AD_DIRECT_LINK,
+          upiId: data.config.upiId || "",
+          contactUrl: data.config.contactUrl || "",
         };
+        updateUIStatus();
       }
     } catch {}
   }
@@ -950,8 +915,6 @@ Another Character: "Realistic reaction."
   updateUIStatus();
   bindEvents();
   registerSW();
-  checkRewardReturn();
   updateAuthUI();
   loadRemoteStoriesAndConfig();
-  detectAdBlockerOrBrave();
 })();

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -42,22 +42,13 @@
       </div>
     </header>
 
-    <!-- HOME VIEW -->
+    <!-- HOME VIEW (100% clean, zero ads, zero popups!) -->
     <section class="view active" id="homeView">
       <div class="section-header">
         <h3 id="storiesCountHeading">Story Worlds</h3>
       </div>
 
       <div class="story-grid" id="storyGrid"></div>
-
-      <!-- Banner Ad Slot (Free users only) -->
-      <div class="ad-banner" id="homeAdBanner">
-        <span class="ad-tag">AD</span>
-        <div class="ad-slot-content" id="bannerAdSlot">
-          <p>Sponsored — Upgrade to Pro for Ad-Free Stories</p>
-        </div>
-        <button class="ad-remove-link" id="removeAdsBannerBtn">Remove</button>
-      </div>
 
       <footer class="legal-footer">
         <a href="privacy.html">Privacy Policy</a>
@@ -77,7 +68,7 @@
         <img class="chat-cover-thumb" id="chatCoverThumb" src="logo.jpg" alt="Story cover" />
         <div class="chat-meta">
           <h2 id="chatTitle">Story World</h2>
-          <span id="chatSubtitle">Genre • Location</span>
+          <span id="chatSubtitle">Genre • Hinglish</span>
         </div>
         <div class="chat-header-actions">
           <button class="icon-btn" id="resetChatBtn" title="Restart Story" aria-label="Restart Story">
@@ -114,7 +105,7 @@
     </section>
   </div>
 
-  <!-- MODAL: Clean User Preferences (NO API keys / Proxy URL / Admin links!) -->
+  <!-- MODAL: Clean User Preferences -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-header">
@@ -149,26 +140,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Watch Ad for More Messages -->
-  <div class="modal-backdrop" id="adModal" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-card center-modal">
-      <div class="modal-header">
-        <h3>Free Messages Khatam!</h3>
-        <button class="icon-btn close-modal" data-close="adModal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p>Ek chhota link complete karo aur turant <strong>+10 extra messages</strong> pao — ya <strong>Kahani Pro</strong> leke unlimited chat karo.</p>
-        <div class="ad-sim-box" id="adSimBox">
-          <span class="ad-tag">FREE REFILL</span>
-          <p id="adSimStatus">Complete step &amp; return for +10 messages</p>
-        </div>
-        <button class="btn-primary full-width" id="startAdBtn">▶ Unlock +10 Messages</button>
-        <button class="btn-secondary full-width" id="adToProBtn">Unlimited Pro Dekho</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Pro Subscription (Razorpay Ready — NO free demo toggle!) -->
+  <!-- MODAL: Clean Direct UPI Pro Subscription + Server-Verified Unlock Code -->
   <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-card center-modal">
       <div class="modal-header">
@@ -178,10 +150,11 @@
       <div class="modal-body">
         <ul class="pro-perks">
           <li>✓ Unlimited AI Story Messages</li>
-          <li>✓ Zero Ads (Clean Distraction-Free)</li>
-          <li>✓ Richer &amp; Longer Story Scenes</li>
-          <li>✓ Instant Priority Replies</li>
+          <li>✓ Richer &amp; Longer Movie-Style Scenes</li>
+          <li>✓ Zero Ads • Instant 1s Replies</li>
+          <li>✓ All New Story Worlds Included</li>
         </ul>
+
         <div class="plan-cards" id="planCards">
           <button type="button" class="plan-card active-plan" data-plan="monthly">
             <strong>Monthly</strong>
@@ -192,8 +165,25 @@
             <span class="price">₹299<span>/yr</span></span>
           </button>
         </div>
-        <button class="btn-primary full-width" id="subscribeBtn">Upgrade</button>
-        <p class="field-note small" id="proNoteText">UPI • GPay • PhonePe • Cards accepted. Secure checkout.</p>
+
+        <div class="upi-box" id="upiBox">
+          <span class="upi-label">PAY VIA UPI (GPAY / PHONEPE / PAYTM)</span>
+          <div class="upi-id-row">
+            <code id="upiIdDisplay">Set UPI ID in Admin</code>
+            <button type="button" class="btn-secondary copy-upi-btn" id="copyUpiBtn">Copy</button>
+          </div>
+          <p class="field-note small" id="upiStepNote">Pay <strong id="selectedPriceText">₹30</strong> → Screenshot DM karo → Instant Unlock Code milega!</p>
+        </div>
+
+        <button class="btn-primary full-width" id="contactForProBtn">Send Payment Screenshot</button>
+
+        <div class="divider"></div>
+
+        <form id="redeemForm" class="redeem-form">
+          <input type="text" id="unlockCodeInput" placeholder="Enter Unlock Code (e.g. KAH-M-XXXXXX)" autocomplete="off" />
+          <button type="submit" class="btn-secondary" id="redeemBtn">Activate</button>
+        </form>
+        <p class="field-note small" id="redeemStatus">Daily free limit resets every night at 12:00 AM.</p>
       </div>
     </div>
   </div>
@@ -214,21 +204,8 @@
     </div>
   </div>
 
-  <!-- Anti-AdBlock / Brave Shields Gate (Skipped for Pro users) -->
-  <div class="adblock-overlay" id="adblockOverlay" aria-hidden="true">
-    <div class="adblock-card">
-      <img src="logo.jpg" alt="Kahani" class="brand-logo" />
-      <h2>Ad Blocker Detected</h2>
-      <p id="adblockMsg">Kahani free hai kyunki hum ads se chalte hain. Please Ad Blocker ya Brave Shields band karke Retry karo — ya Kahani Pro leke zero ads enjoy karo.</p>
-      <div class="adblock-actions">
-        <button class="btn-primary full-width" id="adblockRetryBtn">I Turned It Off — Retry</button>
-        <button class="btn-secondary full-width" id="adblockProBtn">Upgrade to Pro (₹30/mo)</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

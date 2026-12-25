@@ -1,6 +1,7 @@
 (() => {
   const DEFAULT_MODEL = "openrouter/free";
   const DEFAULT_PROXY_URL = "https://kahani-proxy.maxton480-22a.workers.dev";
+  const DEFAULT_AD_DIRECT_LINK = "https://asiafilm.org/4/e91127fd4fdf9bdc3ddd454621cb166d";
   const GOOGLE_CLIENT_ID = "458522211916-co7nd8c54v6ru0rab9811ds3mi6ldnt7.apps.googleusercontent.com";
   const DAILY_FREE_LIMIT = 10;
   const AD_REWARD_COUNT = 5;
@@ -9,7 +10,7 @@
   let monetizationConfig = {
     razorpayMonthlyUrl: "",
     razorpayYearlyUrl: "",
-    adDirectLinkUrl: "",
+    adDirectLinkUrl: DEFAULT_AD_DIRECT_LINK,
   };
   let selectedPlan = "monthly";
   let remoteStories = [];
@@ -931,7 +932,7 @@ Another Character: "Realistic reaction."
         monetizationConfig = {
           razorpayMonthlyUrl: data.config.razorpayMonthlyUrl || "",
           razorpayYearlyUrl: data.config.razorpayYearlyUrl || "",
-          adDirectLinkUrl: data.config.adDirectLinkUrl || "",
+          adDirectLinkUrl: data.config.adDirectLinkUrl || DEFAULT_AD_DIRECT_LINK,
         };
       }
     } catch {}

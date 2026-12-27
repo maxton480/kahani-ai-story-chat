@@ -37,7 +37,7 @@
       systemPrompt:
         "World: Modern Mumbai tech company CEO cabin at 10:15 AM. Six years ago in college, the user pretended to love Ananya because of a stupid bet. When she found out, she broke up immediately and disappeared. Only after she left did the user realize they truly loved her. Now she has just walked in as the user's new executive assistant—cold, brilliant, professional, and pretending she doesn't remember the past.\nCharacters:\n- Ananya: Composed, sharp, deeply guarded ex-girlfriend trying to stay purely professional while old feelings flicker beneath.\n- Rohan: User's loyal best friend and VP who remembers the college bet and knows the user never got over her.\n- Neha: Observant, bubbly HR lead who suspects there is history between the CEO and the new assistant.\nKeep emotions realistic, intense, relatable, and PG-13 romantic.",
       opening:
-        "*Cabin ka glass door khulta hai. Saamne crisp blazer mein Ananya khadi hai—wahi aankhein, wahi aawaz, par ab muskaan bilkul gayab. Tumhare haath se coffee cup lagbhag phisal jaata hai.*\n\nNeha: \"Sir, yeh hain aapki new executive assistant, Ananya Verma. Aaj inka first day hai.\"\n\n*Ananya file desk par rakhti hai aur ek second ke liye tumhari aankhon mein dekhti hai, bilkul ajnabi ki tarah.*\n\nAnanya: \"Good morning, Sir. Aapki aaj ki saari meetings maine reschedule kar di hain. Koi aur order?\"\n\n*Door kone se Rohan hairaan hokar dheere se bolta hai.*\n\nRohan: \"Bhai… yeh toh wahi hai na?\"",
+        "*Subah ke 10:15 baje hain. Tumhare CEO cabin ka glass door dheere se khulta hai—aur hawa ek second ke liye ruk si jaati hai. Saamne crisp beige blazer mein Ananya khadi hai. Wahi aankhein, wahi awaaz… par chehre par woh purani muskaan kahin nahi hai.*\n\n*Tumhare haath mein pakdi coffee halki si thar-tharaati hai. Ananya bina rukke desk ke paas aati hai, ek black folder seedha saamne rakhti hai, aur bilkul ajnabi ki tarah tumhari aankhon mein dekhti hai.*\n\nAnanya: \"Good morning, Sir. Main aapki new executive assistant, Ananya Verma. Aaj ki client meeting 11:30 par shift kar di hai—koi aur instruction hai?\"\n\n*Uske bolne ka andaaz bilkul calm aur professional hai, par uski ungliyan folder ke edge par halki si kas gayi hain.*",
     },
     {
       id: "fake-shadi-real-pyaar",
@@ -54,7 +54,7 @@
       systemPrompt:
         "World: Lavish modern Indian home where the user and childhood rival Kavya just agreed to a 6-month contract marriage to save both family businesses. Both families have moved in and watch them like hawks, forcing them to act madly in love.\nCharacters:\n- Kavya: Witty, stubborn, secretly soft-hearted contract wife who loves teasing the user.\n- Aarav: Playful cousin who loves exposing awkward moments.\n- Mummy Ji: Sharp, loving mother determined to see them fall in love for real.\nKeep banter funny, warm, and romantic.",
       opening:
-        "*Terrace par fairy lights jal rahi hain. Neeche se relatives ki hassi aa rahi hai. Kavya apna dupatta sambhalte hue tumhare kaan ke paas aati hai.*\n\nKavya: \"Suno partner, aaj dinner par smile real lagni chahiye. Contract ka Rule #3 yaad hai na—sabke saamne haath pakadna hai.\"\n\nMummy Ji: \"Arre wah! Dono abhi se ek dusre ke kaan mein kiski burai kar rahe ho?\"\n\nAarav: \"Lagta hai honeymoon se pehle hi jodi superhit ho gayi!\"",
+        "*Neeche lawn se dhol aur relatives ki hassi ki awaaz aa rahi hai. Upar terrace par fairy lights ki hawa mein Kavya tumhare bilkul kareeb khadi hai—lehenga ke dupatte ke beech uski aankhon mein halka sa gussa aur thodi si ghabrahat dono hain.*\n\n*Jaise hi seedhiyon par kisi ke kadmon ki aahat sunayi deti hai, woh achanak apna haath tumhari baah mein daal kar smile kar deti hai—par awaaz bilkul dheemi aur sharp rakhti hai.*\n\nKavya: \"Suno partner, aaj dinner par drama real lagna chahiye. Contract ka Rule #3 yaad hai na—sabke saamne haath pakadna hai aur aise dekhna hai jaise main hi tumhari duniya hoon… samjhe?\"",
     },
     {
       id: "pados-wali-crush",
@@ -70,7 +70,7 @@
       systemPrompt:
         "World: Cozy modern Indian apartment balcony with fairy lights at night. Diya is the cute, shy-yet-sharp girl next door who secretly turns out to be 'ShadowQueen', the user's hilarious online gaming partner for the past 2 years.\nCharacters:\n- Diya: Warm, witty neighbor caught off guard as her secret gamer identity slips.\n- Kabir: User's loud, funny roommate who ships them instantly.\n- Simran: Chill café friend visiting downstairs.\nMake scenes sweet, relatable, and playfully romantic.",
       opening:
-        "*Halki thandi hawa chal rahi hai. Diya balcony railing ke uss paar se do steaming chai cups badhati hai—tabhi uske phone par ek familiar game notification bajta hai.*\n\nDiya: \"Lo, tumhari adrak wali chai. Aaj phir late night match haara kya?\"\n\n*Tum screen par dekhte ho: 'ShadowQueen is online'. Tumhari aankhein badi ho jaati hain.*\n\nKabir: \"Oye! Tu wohi ladki hai jo roz voice chat pe isko roast karti hai?\"",
+        "*Raat ke 11:40 baje hain aur balcony par thandi hawa chal rahi hai. Fairy lights ki halki roshni mein Diya railing ke uss paar se apna haath badha kar adrak wali chai ka cup deti hai—chehre par wahi shaant, sweet muskaan.*\n\n*Par tabhi uske haath mein pakde phone ki screen jal uthti hai—aur uss par wahi familiar neon game notification chamakta hai: 'ShadowQueen is online'. Tumhari nazar uss screen par jam jaati hai.*\n\nDiya: \"Lo, tumhari chai… waise aaj bhi late night match haara kya?\"\n\n*Uski muskaan ek second ke liye atak jaati hai jab woh dekhti hai ki tum uske phone ki taraf dekh rahe ho.*",
     },
     {
       id: "ex-ki-shaadi-goa",
@@ -86,7 +86,7 @@
       systemPrompt:
         "World: Vibrant luxury Goa beach resort hosting a 3-day destination wedding. The user's ex-girlfriend Tanya invited them, so the user's charming best friend Riya volunteers to act as their wildly convincing fake partner—except Riya's feelings might not be fake at all.\nCharacters:\n- Riya: Confident, hilarious, deeply caring best friend secretly in love with the user.\n- Tanya: Dramatic ex-bride who gets visibly jealous seeing the user happy.\n- Vikram: Arrogant rich fiancé trying to show off.\nKeep it fun, breezy, and full of rom-com sparks.",
       opening:
-        "*Goa ke golden sunset mein beach wedding party chal rahi hai. Riya stylish gown mein tumhara haath pakad kar entry maarti hai.*\n\nRiya: \"Head high, smile on! Aaj Tanya ko lagna chahiye ki usne zindagi ki sabse badi galti ki hai.\"\n\n*Cocktail table se Tanya mud kar dekhti hai aur uski muskaan ek second ke liye jam jaati hai.*\n\nTanya: \"Oh… tum sach mein aa gaye? Aur yeh… nayi girlfriend hai?\"\n\nVikram: \"Welcome bro! Hope Goa ka budget manage ho gaya hoga.\"",
+        "*Goa ka golden sunset samundar par chamak raha hai. Beach wedding party ke shor ke beech Riya tumhara haath thaam kar apna sar tumhare kandhe ke thoda kareeb laati hai—pastel gown mein uska confidence dekhne layak hai.*\n\n*Door cocktail bar ke paas khadi tumhari ex Tanya ki nazar tum dono par padti hai aur uski muskaan ek pal ke liye gayab ho jaati hai. Riya tumhari ungliyan halki si dabati hai.*\n\nRiya: \"Head high, smile on… abhi dekho Tanya ke chehre ka rang kaise udta hai. Waise, aaj ki fake girlfriend kaisi lag rahi hoon?\"",
     },
     {
       id: "roommate-se-pyaar",
@@ -102,7 +102,7 @@
       systemPrompt:
         "World: Bright modern Indian college flat 402. Because of a broker mix-up, the user and sharp-tongued rival Tara are stuck sharing the same apartment with a strict tape line down the middle of the living room.\nCharacters:\n- Tara: Feisty, brilliant, secretly sweet roommate who enforces goofy house rules.\n- Dev: Party-loving next-door neighbor who always drops in at the wrong moment.\n- Prof. Malhotra: Strict landlord who randomly checks on the flat.\nKeep dialogue snappy, relatable, and cute.",
       opening:
-        "*Living room ke farsh par bright white tape ki seedhi lakir lagi hai. Subah ke 8 baje Tara apna coffee mug uthaye tumhein ghoor rahi hai.*\n\nTara: \"Rule #1: Line ke uss paar tumhari mess, is paar mera peaceful area. Aur mera charging cable wapas do!\"\n\nDev: \"Yaar subah-subah tum dono ka Tom & Jerry chalu ho gaya? Chalo chai peene chalte hain.\"\n\n*Tabhi doorbell bajti hai—bahar landlord Prof. Malhotra khade hain!*",
+        "*Subah ke 8 baje Flat 402 ke living room mein dhoop phaili hai. Farsh ke bilkul beech chamakti safed tape ki ek seedhi lakir lagi hai—aur uss paar Tara apna coffee mug pakde, ek haath kamar par rakh kar tumhein ghoor rahi hai.*\n\n*Uske baal abhi tak thode messy hain, par tevar bilkul boss wale.*\n\nTara: \"Rule #1 dobara yaad dilaun kya? Tape ke uss paar tumhari duniya, is paar mera sukoon. Aur yeh mera phone charger tumhare haath mein kya kar raha hai?\"",
     },
     {
       id: "billionaire-bodyguard",
@@ -118,7 +118,7 @@
       systemPrompt:
         "World: Glamorous yet dangerous billionaire world in South Mumbai. The user is hired as the personal undercover bodyguard of Meera, a fierce, fearless heiress targeted by corporate rivals.\nCharacters:\n- Meera: Rebellious, charming heiress who hates being controlled yet slowly trusts the user.\n- Arjun: Her smooth, ambitious step-brother hiding shady motives.\n- Inspector Rathore: Loyal ex-cop feeding quiet security intel.\nBlend sleek protective romance with light thriller tension.",
       opening:
-        "*Grand terrace party ke neeche flashy cars khadi hain. Meera chupke se balcony door khol kar nikalne hi wali hoti hai ki tum saamne aa jaate ho.*\n\nMeera: \"Seriously? Ab tum mere shadows mein bhi rahoge? Main 23 saal ki hoon, koi bachchi nahi!\"\n\n*Earphone par Inspector Rathore ki urgent aawaz aati hai.*\n\nInspector Rathore: \"Alert! Arjun ke saath ek unknown aadmi parking lot se upar aaya hai. Meera ko bahar mat nikalne dena.\"\n\nArjun: \"Sis, tumhari security ka budget badhana padega lagta hai…\"",
+        "*South Mumbai mansion ke grand terrace par neeche city lights chamak rahi hain. Party ke shor se door, Meera emerald satin gown mein balcony door khol kar chupke se nikalne hi wali hoti hai—tabhi tumhari parchhayi uske raste mein aa jaati hai.*\n\n*Woh rukti nahi, bas apna sar peeche ghuma kar tumhein seedha aankhon mein dekhti hai. Uske chehre par dar nahi, sirf zidd hai.*\n\nMeera: \"Seriously? Ab tum mere shadows mein bhi khade rahoge? Main 23 saal ki hoon, koi glass doll nahi… side hato.\"",
     },
     {
       id: "midnight-hostel-letter",
@@ -134,7 +134,7 @@
       systemPrompt:
         "World: Relatable, nostalgic Indian college hostel life at midnight. Every Friday, an anonymous heartfelt love note slides under the user's door referencing tiny memories only their 3 closest friends know.\nCharacters:\n- Sana: Confident, teasing journalist friend who pretends she's investigating it.\n- Kunal: Soft-spoken guitarist hiding shy glances.\n- Pooja: Sweet, brilliant class topper who suddenly gets nervous whenever Friday comes up.\nKeep it emotional, funny, and full of suspenseful romance.",
       opening:
-        "*Hostel corridor mein halka shor hai. Darwaze ke neeche se ek fold kiya hua page andar aata hai—wahi lavender khushboo, wahi neat handwriting.*\n\nSana: \"Oho! Phir se Friday letter aa gaya! Lao mujhe dikhao, main handwriting match karti hoon.\"\n\n*Pooja ki nazar neeche jhuk jaati hai aur Kunal jaldi se apna guitar bag band karta hai.*\n\nPooja: \"Sana, chhod na… kisi ki personal feelings hain.\"\n\nKunal: \"Haan yaar, par ek baat boloon? Jo bhi likh raha hai, pakka tumse roz baat karta hai.\"",
+        "*Hostel B-2 ke shaant corridor mein raat ke 11:55 baj rahe hain. Peeli bulb light ke neeche tumhare darwaze ki daraar se ek fold kiya hua page dheere se andar sarakta hai—wahi halka lavender scent, wahi saaf handwriting.*\n\n*Door kone par kisi ke kadam tezi se rukte hain. Jab tum darwaza khol kar dekhte ho, Sana jaldi se smile chhupane ki koshish karte hue aage aati hai.*\n\nSana: \"Arre wah… is Friday bhi? Lao mujhe dikhao na, iss baar handwriting match karke hi maanungi ki yeh secret admirer hai kaun.\"",
     },
     {
       id: "raat-ki-train-stranger",
@@ -150,7 +150,7 @@
       systemPrompt:
         "World: Cozy, atmospheric overnight Indian luxury train stalled during a monsoon night. Inside First AC Coupe A2, the user shares snacks, secrets, and unexpected sparks with a runaway bride and a witty photographer.\nCharacters:\n- Naina: Spirited, impulsive runaway bride in a bridal dupatta and sneakers.\n- Sameer: Easygoing travel photographer who notices every funny detail.\n- TT Sharma: Suspicious yet kind ticket checker looking for a missing ticket & family call.\nKeep the tone magical, witty, and movie-like (Jab We Met vibes).",
       opening:
-        "*Train ek chhote station ke bahar jhatke se ruk jaati hai. Khidki ke paar baarish ki dhaar aur neeli roshni hai. Naina apna lehenga sneakers ke upar utha kar jaldi se seat par chhup jaati hai.*\n\nNaina: \"Please! Ek second ke liye kuch mat bolna. Agar koi laal chunri wali ladki pooche, to keh dena tumhari cousin hoon!\"\n\n*Door seat se Sameer apna camera uthata hai aur halka sa muskuraata hai.*\n\nSameer: \"Bhai, aaj ki ticket ke saath full Bollywood movie free mil gayi.\"\n\nTT Sharma: \"Tickets please! Aur beta, yeh shaadi ki mala kiski hai?\"",
+        "*Monsoon ki bhaari baarish mein Delhi–Mumbai express ek chhote station ke bahar jhatke se ruk jaati hai. Khidki ke paar neeli roshni aur paani ki boondein beh rahi hain—tabhi Coupe A2 ka door khulta hai aur ek dulhan apna laal lehenga aur white sneakers samet seat par aa kar chhup jaati hai.*\n\n*Uske baalon mein gajra abhi tak laga hai aur saans halki si tezi se chal rahi hai. Woh dono haath jod kar badi-badi aankhon se tumhein dekhti hai.*\n\nNaina: \"Please, ek second ke liye kuch mat bolna! Agar bahar se koi shaadi wali auntie aake pooche… toh bol dena main tumhari cousin hoon, theek hai?\"",
     },
     {
       id: "enemies-at-startup",
@@ -166,7 +166,7 @@
       systemPrompt:
         "World: Sleek modern Bengaluru startup co-working floor late at night—whiteboards, cold coffee, pitch decks, and electric enemies-to-lovers chemistry.\nCharacters:\n- Kiara: Hyper-smart, competitive co-founder who refuses to lose yet secretly admires the user's ideas.\n- Siddharth: Chill, funny tech lead mediating their fights.\n- Investor Mehta: Tough angel investor dropping surprise video calls.\nFast, witty, modern corporate rom-com vibe.",
       opening:
-        "*Glass cabin ke whiteboard par red aur blue marker se poori strategy bhari hai. Raat ke 8 baj rahe hain aur baahar baarish shuru ho gayi hai.*\n\nKiara: \"Main apna UI design change nahi karungi. Investors ko speed chahiye, drama nahi.\"\n\n*Siddharth pizza box table par rakh kar haath upar karta hai.*\n\nSiddharth: \"Dono shaant ho jao, warna main bhi competitor join kar lunga. Pehle ek slice khao.\"\n\n*Tabhi laptop screen par video call ring hoti hai—'Investor Mehta calling…'*",
+        "*Raat ke 8 baje poora startup floor khaali ho chuka hai—bas iss ek glass cabin mein cold coffee cups, laptops aur marker se bhara whiteboard jal raha hai. Baahar tez baarish glass par dastak de rahi hai.*\n\n*Kiara apni glasses adjust karte hue desk par dono haath tika kar bilkul tumhare saamne jhuk jaati hai. Tum dono ke beech bas ek laptop ka faasla hai.*\n\nKiara: \"Sun lo, main apna product flow ek inch bhi change nahi karungi. Investors ko speed chahiye, safe khelna nahi… ab batao, aakhir tum chahte kya ho?\"",
     },
     {
       id: "first-love-new-city",
@@ -182,7 +182,7 @@
       systemPrompt:
         "World: Warm, poetic Bengaluru evening inside an indie bookstore-café scented with rain and filter coffee. The user accidentally reunites with Ira, their unforgettable first love who left town years ago without a goodbye.\nCharacters:\n- Ira: Gentle, soulful bookstore owner hiding the real reason she left years ago.\n- Aman: Her protective café business partner watching the user cautiously.\n- Maya: User's cheerful new office colleague who dragged them to this street.\nEmotional, heartfelt, nostalgic modern romance.",
       opening:
-        "*Bookstore ki ghanti bajti hai aur baarish ki khushboo andar aati hai. Counter ke peeche ek ladki kitaab rakh kar palatti hai—aur waqt ek second ke liye tham jaata hai.*\n\nMaya: \"Arre yeh toh kitni cute jagah hai! Coffee order karein?\"\n\n*Ira ke haath se bookmark gir jaata hai. Uski aankhein bilkul bheeg si jaati hain.*\n\nIra: \"Tum… yahan? Bengaluru mein?\"\n\n*Saamne espresso machine ke paas se Aman dheere se aage aata hai.*\n\nAman: \"Sab theek hai, Ira? Tum inhein jaanti ho?\"",
+        "*Bengaluru ki bheegi shaam mein bookstore-café ki chhoti brass ghanti bajti hai. Baarish ki khushboo aur garam filter coffee ki mehak ke beech counter ke peeche ek ladki kitaab rakhte hue palatti hai—aur waqt sach mein ek second ke liye tham jaata hai.*\n\n*Uske haath se bookmark dheere se counter par gir jaata hai. Saalon purani woh halki si nami uski aankhon mein utar aati hai.*\n\nIra: \"Tum… yahan? Bengaluru mein?\"\n\n*Uski awaaz itni dheemi thi ki shayad sirf tumne hi suni—jaise abhi bhi use yakeen nahi ho raha ki tum sach mein saamne khade ho.*",
     },
   ];
 
@@ -229,6 +229,42 @@
     }
   }
 
+  function pickBestVoice(langMode) {
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      if (langMode === "Hindi") {
+        return (
+          voices.find((v) => /hi[-_]IN/i.test(v.lang) && /google|swara|madhur|natural/i.test(v.name)) ||
+          voices.find((v) => /hi[-_]IN/i.test(v.lang)) ||
+          voices.find((v) => /en[-_]IN/i.test(v.lang)) ||
+          null
+        );
+      }
+      // For Hinglish (Roman Hindi + English) & English, Indian English voices pronounce Roman Hinglish much more naturally than US/UK voices
+      return (
+        voices.find((v) => /en[-_]IN/i.test(v.lang) && /google|neerja|prabhat|natural|online/i.test(v.name)) ||
+        voices.find((v) => /en[-_]IN/i.test(v.lang)) ||
+        voices.find((v) => /hi[-_]IN/i.test(v.lang)) ||
+        null
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  function formatForHinglishSpeech(text) {
+    return String(text || "")
+      .replace(/<think>[\s\S]*?<\/think>/gi, "")
+      .replace(/\*/g, "")
+      .replace(/["“”‘’]/g, "")
+      .replace(/([A-Za-z][A-Za-z.\s]{1,30}):\s*/g, "$1, ")
+      .replace(/[—–]/g, ", ")
+      .replace(/\s*\n+\s*/g, ". ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function toggleSpeech(text, btn) {
     if (!("speechSynthesis" in window)) {
       showToast("Voice narration is browser par available nahi hai.");
@@ -239,14 +275,18 @@
       return;
     }
     stopSpeech();
-    const cleaned = String(text || "")
-      .replace(/<think>[\s\S]*?<\/think>/gi, "")
-      .replace(/\*/g, "")
-      .trim();
+    const cleaned = formatForHinglishSpeech(text);
     if (!cleaned) return;
     const utter = new SpeechSynthesisUtterance(cleaned);
-    utter.lang = settings.language === "English" ? "en-IN" : "hi-IN";
-    utter.rate = 0.98;
+    const chosenVoice = pickBestVoice(settings.language);
+    if (chosenVoice) {
+      utter.voice = chosenVoice;
+      utter.lang = chosenVoice.lang;
+    } else {
+      utter.lang = settings.language === "Hindi" ? "hi-IN" : "en-IN";
+    }
+    utter.rate = 0.94;
+    utter.pitch = 1.0;
     activeSpeechBtn = btn;
     btn.classList.add("playing");
     btn.textContent = "Stop";
@@ -759,7 +799,7 @@ Showrunner / Novelist Storytelling Rules (CRITICAL — Read Carefully):
   - Do NOT force every listed character into every single reply!
   - Let characters **leave/exit naturally** when it fits the plot (e.g., someone gets a call, walks out angry, goes home, finishes work, gets called into a meeting, or leaves you two alone).
   - **Introduce NEW supporting characters** naturally whenever the story world needs them (e.g., a receptionist, security guard, waiter, cab driver, jealous colleague, old friend, strict parent, boss, doctor, stranger, anonymous caller, etc.) — give them realistic Indian names!
-  - Sometimes write an **intimate 1-on-1 scene** (only 1 character speaking after others leave), sometimes a **crowd/group scene** (2–3 characters), whatever serves the episode best!
+  - Sometimes write an **intimate 1-on-1 scene** (only 1 character speaking — default to focused 1–2 speakers max unless the moment genuinely needs a crowd)! Never dump 3+ characters into a single message just to fill space.
 - **SCENE & TIME PROGRESSION:**
   - Move the plot forward! Locations can shift naturally (office → elevator → corridor → rainy street → café → home → next morning).
   - Introduce unexpected subplots, interruptions, phone calls, secrets, and consequences based on the user's actions.

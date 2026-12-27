@@ -665,6 +665,10 @@ html, body {
 }
 
 /* Search & Genre Filter Bar */
+.home-search-row {
+  flex-shrink: 0;
+}
+
 .home-search-row input {
   width: 100%;
   border-radius: 14px;
@@ -689,10 +693,14 @@ html, body {
 
 .filter-row {
   display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 32px;
   gap: 7px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  padding: 2px 0 4px;
 }
 
 .filter-row::-webkit-scrollbar {
@@ -728,6 +736,7 @@ html, body {
 .continue-section {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 9px;
 }
 
@@ -737,6 +746,7 @@ html, body {
 
 .continue-strip {
   display: flex;
+  flex-shrink: 0;
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;

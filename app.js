@@ -211,6 +211,187 @@
   let searchQuery = "";
   let deferredInstallPrompt = null;
   let activeSpeechBtn = null;
+  let storyStats = {};
+  let activeCommentsStoryId = null;
+
+  function getViewerId() {
+    if (currentUser?.sub) return `g_${currentUser.sub}`;
+    if (currentUser?.email) return `e_${currentUser.email.toLowerCase()}`;
+    let anon = localStorage.getItem("kahani_anon_id");
+    if (!anon) {
+      anon = `a_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem("kahani_anon_id", anon);
+    }
+    return anon;
+  }
+
+  function getStatsFor(storyId) {
+    return (
+      storyStats[storyId] || {
+        usersCount: 0,
+        plays: 0,
+        likesCount: 0,
+        commentsCount: 0,
+        liked: false,
+      }
+    );
+  }
+
+  function formatTimeAgo(ts) {
+    const diff = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+    if (diff < 60) return "just now";
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  async function loadStoryStats() {
+    try {
+      const uid = encodeURIComponent(getViewerId());
+      const res = await fetch(`${DEFAULT_PROXY_URL}/stats?user=${uid}`, { method: "GET" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.stats && typeof data.stats === "object") {
+        storyStats = data.stats;
+        renderStoryGrid();
+      }
+    } catch {}
+  }
+
+  async function recordStoryView(storyId) {
+    try {
+      const res = await fetch(`${DEFAULT_PROXY_URL}/story/${encodeURIComponent(storyId)}/view`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: getViewerId() }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const prev = getStatsFor(storyId);
+      storyStats[storyId] = {
+        ...prev,
+        usersCount: Number(data.usersCount ?? prev.usersCount),
+        plays: Number(data.plays ?? prev.plays),
+      };
+    } catch {}
+  }
+
+  async function toggleStoryLike(storyId) {
+    const prev = getStatsFor(storyId);
+    const optimistic = {
+      ...prev,
+      liked: !prev.liked,
+      likesCount: Math.max(0, prev.likesCount + (prev.liked ? -1 : 1)),
+    };
+    storyStats[storyId] = optimistic;
+    renderStoryGrid();
+
+    try {
+      const res = await fetch(`${DEFAULT_PROXY_URL}/story/${encodeURIComponent(storyId)}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: getViewerId() }),
+      });
+      if (!res.ok) throw new Error("fail");
+      const data = await res.json();
+      storyStats[storyId] = {
+        ...getStatsFor(storyId),
+        liked: Boolean(data.liked),
+        likesCount: Number(data.likesCount ?? optimistic.likesCount),
+      };
+      renderStoryGrid();
+    } catch {
+      storyStats[storyId] = prev;
+      renderStoryGrid();
+      showToast("Like save nahi hua — internet check karo.");
+    }
+  }
+
+  async function openCommentsModal(story) {
+    activeCommentsStoryId = story.id;
+    const titleEl = $("commentsModalTitle");
+    const listEl = $("commentsList");
+    const inputEl = $("commentInput");
+    if (titleEl) titleEl.textContent = `Comments • ${story.name}`;
+    if (inputEl) inputEl.value = "";
+    if (listEl) listEl.innerHTML = `<div class="comment-empty">Loading comments…</div>`;
+    openModal("commentsModal");
+
+    try {
+      const res = await fetch(`${DEFAULT_PROXY_URL}/story/${encodeURIComponent(story.id)}/comments`);
+      const data = await res.json();
+      const comments = Array.isArray(data.comments) ? data.comments : [];
+      renderCommentsList(comments);
+      const prev = getStatsFor(story.id);
+      storyStats[story.id] = { ...prev, commentsCount: comments.length };
+      renderStoryGrid();
+    } catch {
+      if (listEl) listEl.innerHTML = `<div class="comment-empty">Comments load nahi ho paaye.</div>`;
+    }
+  }
+
+  function renderCommentsList(comments) {
+    const listEl = $("commentsList");
+    if (!listEl) return;
+    if (!comments || comments.length === 0) {
+      listEl.innerHTML = `<div class="comment-empty">Pehla comment tum likho!</div>`;
+      return;
+    }
+    listEl.innerHTML = comments
+      .map(
+        (c) => `
+        <div class="comment-item">
+          <div class="comment-head">
+            <strong>${escapeHtml(c.author || "Reader")}</strong>
+            <span>${formatTimeAgo(c.createdAt)}</span>
+          </div>
+          <p>${escapeHtml(c.text || "")}</p>
+        </div>`
+      )
+      .join("");
+  }
+
+  async function submitComment(text) {
+    if (!activeCommentsStoryId) return;
+    const cleaned = String(text || "").trim();
+    if (!cleaned) return;
+    const btn = $("commentSubmitBtn");
+    if (btn) btn.disabled = true;
+    const author = (currentUser?.name || "Reader").split(" ")[0];
+
+    try {
+      const res = await fetch(
+        `${DEFAULT_PROXY_URL}/story/${encodeURIComponent(activeCommentsStoryId)}/comment`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ author, text: cleaned }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || "Comment post nahi hua.");
+        return;
+      }
+      $("commentInput").value = "";
+      const listRes = await fetch(
+        `${DEFAULT_PROXY_URL}/story/${encodeURIComponent(activeCommentsStoryId)}/comments`
+      );
+      const listData = await listRes.json();
+      renderCommentsList(listData.comments || []);
+      const prev = getStatsFor(activeCommentsStoryId);
+      storyStats[activeCommentsStoryId] = {
+        ...prev,
+        commentsCount: Number(data.commentsCount ?? prev.commentsCount + 1),
+      };
+      renderStoryGrid();
+      showToast("Comment posted!");
+    } catch {
+      showToast("Connection error — comment fail hua.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 
   function applyFontSize() {
     document.body.classList.remove("font-small", "font-large");
@@ -363,6 +544,7 @@
     saveJSON(STORAGE_KEYS.user, currentUser);
     $("authError").textContent = "";
     updateAuthUI();
+    loadStoryStats();
     showToast(`Welcome, ${currentUser.name}!`);
   }
 
@@ -482,7 +664,10 @@
     if (viewId !== "chatView") stopSpeech();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     $(viewId).classList.add("active");
-    if (viewId === "homeView") renderContinueStrip();
+    if (viewId === "homeView") {
+      renderContinueStrip();
+      renderStoryGrid();
+    }
   }
 
   function escapeHtml(str) {
@@ -613,7 +798,17 @@
       return;
     }
 
-    filtered.forEach((story, idx) => {
+    // Sort by most unique users first, then likes count
+    const sorted = [...filtered].sort((a, b) => {
+      const sa = getStatsFor(a.id);
+      const sb = getStatsFor(b.id);
+      if (sb.usersCount !== sa.usersCount) return sb.usersCount - sa.usersCount;
+      if (sb.likesCount !== sa.likesCount) return sb.likesCount - sa.likesCount;
+      return 0;
+    });
+
+    sorted.forEach((story, idx) => {
+      const st = getStatsFor(story.id);
       const card = document.createElement("article");
       card.className = "story-card";
       const fetchAttr = idx < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -635,7 +830,26 @@
         <div class="story-meta-bottom">
           <p>${escapeHtml(story.short)}</p>
         </div>
+        <div class="card-social-bar">
+          <div class="social-left">
+            <button type="button" class="social-btn${st.liked ? " liked" : ""}" data-like="${escapeHtml(story.id)}" aria-label="Like story">
+              ${st.liked ? "♥" : "♡"} <span>${st.likesCount}</span>
+            </button>
+            <button type="button" class="social-btn" data-comment="${escapeHtml(story.id)}" aria-label="Comments">
+              💬 <span>${st.commentsCount}</span>
+            </button>
+          </div>
+          <span class="social-users">${st.usersCount} user${st.usersCount === 1 ? "" : "s"}</span>
+        </div>
       `;
+      card.querySelector(`[data-like]`).addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleStoryLike(story.id);
+      });
+      card.querySelector(`[data-comment]`).addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCommentsModal(story);
+      });
       card.addEventListener("click", () => openStory(story.id));
       grid.appendChild(card);
     });
@@ -646,6 +860,7 @@
     if (!story) return;
     stopSpeech();
     activeStory = story;
+    recordStoryView(story.id);
 
     if (!chats[story.id] || chats[story.id].length === 0) {
       chats[story.id] = [{ role: "assistant", content: story.opening }];
@@ -1134,6 +1349,11 @@ Another Character: "Realistic reaction."
       if (priceEl) priceEl.textContent = selectedPlan === "yearly" ? "₹299" : "₹30";
     });
 
+    $("commentForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitComment($("commentInput").value);
+    });
+
     $("redeemForm").addEventListener("submit", (e) => {
       e.preventDefault();
       redeemProCode($("unlockCodeInput").value);
@@ -1269,4 +1489,5 @@ Another Character: "Realistic reaction."
   registerSW();
   updateAuthUI();
   loadRemoteStoriesAndConfig();
+  loadStoryStats();
 })();

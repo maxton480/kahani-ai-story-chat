@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -232,6 +232,21 @@
     </div>
   </div>
 
+  <!-- Comments Modal -->
+  <div class="modal-backdrop" id="commentsModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card comments-card">
+      <div class="modal-header">
+        <h3 id="commentsModalTitle">Comments</h3>
+        <button class="icon-btn close-modal" data-close="commentsModal">&times;</button>
+      </div>
+      <div class="comments-list" id="commentsList"></div>
+      <form class="comment-form" id="commentForm">
+        <input type="text" id="commentInput" placeholder="Write a comment…" maxlength="280" autocomplete="off" />
+        <button type="submit" class="btn-primary comment-submit-btn" id="commentSubmitBtn">Post</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Command Palette (Ctrl+K Quick Story Switcher) -->
   <div class="modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-card cmd-card">
@@ -245,6 +260,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=30"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@
     chats: "kahani_worlds_chats_v2",
     quota: "kahani_quota_v3",
     user: "kahani_user_v1",
+    drafts: "kahani_drafts_v1",
   };
 
   // 10 Modern, Relatable, Addictive Multi-Character Hinglish Story Worlds
@@ -199,6 +200,7 @@
   }
 
   let chats = loadJSON(STORAGE_KEYS.chats, {});
+  let drafts = loadJSON(STORAGE_KEYS.drafts, {});
   let quota = loadQuota();
   let currentUser = loadValidUser();
   let activeStory = null;
@@ -442,6 +444,9 @@
 
     renderMessages();
     switchView("chatView");
+    // Restore autosaved draft for this story world
+    $("messageInput").value = drafts[story.id] || "";
+    autoResizeTextarea();
     $("messageInput").focus();
   }
 
@@ -516,9 +521,16 @@
   function showTyping() {
     const box = $("chatMessages");
     const el = document.createElement("div");
-    el.className = "msg ai";
+    el.className = "msg ai skeleton-msg";
     el.id = "typingIndicator";
-    el.innerHTML = `<div class="typing-wrap"><div class="typing"><span></span><span></span><span></span></div><span>World update ho raha hai...</span></div>`;
+    el.setAttribute("aria-label", "Story loading");
+    el.innerHTML = `
+      <div class="skel-line w-90"></div>
+      <div class="skel-line w-70"></div>
+      <div class="skel-line w-40"></div>
+      <div class="skel-line w-85"></div>
+      <div class="skel-line w-55"></div>
+    `;
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;
   }
@@ -643,6 +655,10 @@ Another Character: "Realistic reaction."
     saveJSON(STORAGE_KEYS.chats, chats);
 
     $("messageInput").value = "";
+    if (drafts[activeStory.id]) {
+      delete drafts[activeStory.id];
+      saveJSON(STORAGE_KEYS.drafts, drafts);
+    }
     autoResizeTextarea();
     renderMessages();
 
@@ -859,7 +875,15 @@ Another Character: "Realistic reaction."
       sendMessage($("messageInput").value);
     });
 
-    $("messageInput").addEventListener("input", autoResizeTextarea);
+    $("messageInput").addEventListener("input", () => {
+      autoResizeTextarea();
+      if (activeStory) {
+        const val = $("messageInput").value;
+        if (val) drafts[activeStory.id] = val;
+        else delete drafts[activeStory.id];
+        saveJSON(STORAGE_KEYS.drafts, drafts);
+      }
+    });
     $("messageInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -883,7 +907,35 @@ Another Character: "Realistic reaction."
       if (action === "continue") sendMessage("Aage story continue karo.");
       else if (action === "twist") sendMessage("Story mein ek unexpected plot twist daalo!");
       else if (action === "retry") regenerateLastReply();
+      else if (action === "undo") undoLastTurn();
     });
+  }
+
+  function undoLastTurn() {
+    if (!activeStory || isGenerating) return;
+    const history = chats[activeStory.id] || [];
+    if (history.length <= 1) {
+      showToast("Undo karne ke liye kuch nahi hai!");
+      return;
+    }
+    let restoredText = "";
+    if (history[history.length - 1].role === "assistant") {
+      history.pop();
+    }
+    if (history.length > 0 && history[history.length - 1].role === "user") {
+      restoredText = history.pop().content || "";
+    }
+    chats[activeStory.id] = history;
+    saveJSON(STORAGE_KEYS.chats, chats);
+    renderMessages();
+    if (restoredText) {
+      $("messageInput").value = restoredText;
+      drafts[activeStory.id] = restoredText;
+      saveJSON(STORAGE_KEYS.drafts, drafts);
+      autoResizeTextarea();
+      $("messageInput").focus();
+    }
+    showToast("Last turn undone — edit karke dubara bhejo!");
   }
 
   function registerSW() {

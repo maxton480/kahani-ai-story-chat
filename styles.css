@@ -664,6 +664,32 @@ html, body {
   font-style: italic;
 }
 
+/* Skeleton Shimmer Loader (from @samajhgaya.tech & @ahmadw.ai learnings) */
+.skeleton-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skel-line {
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #161616 25%, #2a2a2a 50%, #161616 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.25s infinite linear;
+}
+
+.skel-line.w-90 { width: 90%; }
+.skel-line.w-70 { width: 70%; }
+.skel-line.w-40 { width: 34%; height: 9px; margin-top: 2px; }
+.skel-line.w-85 { width: 85%; }
+.skel-line.w-55 { width: 55%; }
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* Typing indicator */
 .typing-wrap {
   display: inline-flex;

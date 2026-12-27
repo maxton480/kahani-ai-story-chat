@@ -188,6 +188,7 @@
   // State (all API/Proxy details hidden from normal users!)
   let settings = loadJSON(STORAGE_KEYS.settings, {
     language: "Hinglish",
+    fontSize: "medium",
     isPro: false,
     proExpiresAt: 0,
   });
@@ -205,6 +206,65 @@
   let currentUser = loadValidUser();
   let activeStory = null;
   let isGenerating = false;
+  let activeGenre = "All";
+  let searchQuery = "";
+  let deferredInstallPrompt = null;
+  let activeSpeechBtn = null;
+
+  function applyFontSize() {
+    document.body.classList.remove("font-small", "font-large");
+    if (settings.fontSize === "small") document.body.classList.add("font-small");
+    else if (settings.fontSize === "large") document.body.classList.add("font-large");
+  }
+
+  function stopSpeech() {
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    } catch {}
+    if (activeSpeechBtn) {
+      activeSpeechBtn.classList.remove("playing");
+      activeSpeechBtn.textContent = "Listen";
+      activeSpeechBtn = null;
+    }
+  }
+
+  function toggleSpeech(text, btn) {
+    if (!("speechSynthesis" in window)) {
+      showToast("Voice narration is browser par available nahi hai.");
+      return;
+    }
+    if (activeSpeechBtn === btn) {
+      stopSpeech();
+      return;
+    }
+    stopSpeech();
+    const cleaned = String(text || "")
+      .replace(/<think>[\s\S]*?<\/think>/gi, "")
+      .replace(/\*/g, "")
+      .trim();
+    if (!cleaned) return;
+    const utter = new SpeechSynthesisUtterance(cleaned);
+    utter.lang = settings.language === "English" ? "en-IN" : "hi-IN";
+    utter.rate = 0.98;
+    activeSpeechBtn = btn;
+    btn.classList.add("playing");
+    btn.textContent = "Stop";
+    utter.onend = () => {
+      if (activeSpeechBtn === btn) {
+        btn.classList.remove("playing");
+        btn.textContent = "Listen";
+        activeSpeechBtn = null;
+      }
+    };
+    utter.onerror = () => {
+      if (activeSpeechBtn === btn) {
+        btn.classList.remove("playing");
+        btn.textContent = "Listen";
+        activeSpeechBtn = null;
+      }
+    };
+    window.speechSynthesis.speak(utter);
+  }
 
   function decodeJwtPayload(token) {
     try {
@@ -378,8 +438,10 @@
   }
 
   function switchView(viewId) {
+    if (viewId !== "chatView") stopSpeech();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     $(viewId).classList.add("active");
+    if (viewId === "homeView") renderContinueStrip();
   }
 
   function escapeHtml(str) {
@@ -391,15 +453,126 @@
       .replace(/'/g, "&#39;");
   }
 
+  function renderGenreFilters() {
+    const row = $("genreFilterRow");
+    if (!row) return;
+    const genres = ["All", ...new Set(getAllStories().map((s) => s.genre).filter(Boolean))];
+    if (!genres.includes(activeGenre)) activeGenre = "All";
+    row.innerHTML = "";
+    genres.forEach((genre) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `filter-pill${genre === activeGenre ? " active" : ""}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(genre === activeGenre));
+      btn.textContent = genre;
+      btn.addEventListener("click", () => {
+        activeGenre = genre;
+        renderGenreFilters();
+        renderStoryGrid();
+      });
+      row.appendChild(btn);
+    });
+  }
+
+  function renderContinueStrip() {
+    const section = $("continueSection");
+    const strip = $("continueStrip");
+    if (!section || !strip) return;
+    const started = getAllStories().filter((s) => (chats[s.id] || []).length > 1);
+    if (started.length === 0) {
+      section.classList.add("hidden");
+      strip.innerHTML = "";
+      return;
+    }
+    section.classList.remove("hidden");
+    strip.innerHTML = "";
+    started.forEach((story) => {
+      const count = (chats[story.id] || []).length;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "continue-card";
+      card.innerHTML = `
+        <img class="continue-thumb" src="${escapeHtml(story.cover || "logo.jpg")}" alt="${escapeHtml(story.name)}" />
+        <div class="continue-info">
+          <strong>${escapeHtml(story.name)}</strong>
+          <span>${count} messages</span>
+        </div>
+      `;
+      card.addEventListener("click", () => openStory(story.id));
+      strip.appendChild(card);
+    });
+  }
+
+  function renderCmdResults(query) {
+    const list = $("cmdResults");
+    if (!list) return;
+    const q = String(query || "").trim().toLowerCase();
+    const matches = getAllStories().filter((s) => {
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        (s.genre || "").toLowerCase().includes(q) ||
+        (s.short || "").toLowerCase().includes(q)
+      );
+    });
+    list.innerHTML = "";
+    if (matches.length === 0) {
+      list.innerHTML = `<div class="empty-grid-note">Koi matching story nahi mili.</div>`;
+      return;
+    }
+    matches.forEach((story) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmd-item";
+      btn.innerHTML = `
+        <div>
+          <strong>${escapeHtml(story.name)}</strong>
+          <span>${escapeHtml(story.short || "")}</span>
+        </div>
+        <span>${escapeHtml(story.genre || "")}</span>
+      `;
+      btn.addEventListener("click", () => {
+        closeModal("cmdModal");
+        openStory(story.id);
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function openCmdPalette() {
+    const input = $("cmdSearchInput");
+    if (input) input.value = "";
+    renderCmdResults("");
+    openModal("cmdModal");
+    setTimeout(() => input?.focus(), 40);
+  }
+
   // Render story worlds in a crisp 2-per-row cover grid
   function renderStoryGrid() {
     const grid = $("storyGrid");
     grid.innerHTML = "";
-    const all = getAllStories();
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = getAllStories().filter((story) => {
+      const genreOk = activeGenre === "All" || story.genre === activeGenre;
+      if (!genreOk) return false;
+      if (!q) return true;
+      return (
+        story.name.toLowerCase().includes(q) ||
+        (story.genre || "").toLowerCase().includes(q) ||
+        (story.short || "").toLowerCase().includes(q) ||
+        (story.summary || "").toLowerCase().includes(q)
+      );
+    });
     const heading = $("storiesCountHeading");
-    if (heading) heading.textContent = `${all.length} Story Worlds`;
+    if (heading) heading.textContent = `${filtered.length} Story World${filtered.length === 1 ? "" : "s"}`;
 
-    all.forEach((story, idx) => {
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p class="empty-grid-note">Is filter se koi story nahi mili. Search ya genre clear karke dekho.</p>`;
+      return;
+    }
+
+    filtered.forEach((story, idx) => {
       const card = document.createElement("article");
       card.className = "story-card";
       const fetchAttr = idx < 4 ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -430,6 +603,7 @@
   function openStory(storyId) {
     const story = getAllStories().find((s) => s.id === storyId);
     if (!story) return;
+    stopSpeech();
     activeStory = story;
 
     if (!chats[story.id] || chats[story.id].length === 0) {
@@ -512,6 +686,34 @@
       } else {
         div.className = "msg ai";
         div.innerHTML = renderStructuredAIReply(m.content);
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className = "msg-action-btn";
+        listenBtn.textContent = "Listen";
+        listenBtn.addEventListener("click", () => toggleSpeech(m.content, listenBtn));
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-action-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          const cleanText = String(m.content || "")
+            .replace(/<think>[\s\S]*?<\/think>/gi, "")
+            .trim();
+          try {
+            await navigator.clipboard.writeText(cleanText);
+            showToast("Dialogue copied!");
+          } catch {
+            showToast("Copy fail hua.");
+          }
+        });
+
+        actions.appendChild(listenBtn);
+        actions.appendChild(copyBtn);
+        div.appendChild(actions);
       }
       box.appendChild(div);
     });
@@ -782,7 +984,53 @@ Another Character: "Realistic reaction."
 
     $("openSettingsBtn").addEventListener("click", () => {
       $("settingLanguage").value = settings.language || "Hinglish";
+      const fs = $("settingFontSize");
+      if (fs) fs.value = settings.fontSize || "medium";
       openModal("settingsModal");
+    });
+
+    let searchTimer = null;
+    const searchInput = $("storySearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          searchQuery = e.target.value || "";
+          renderStoryGrid();
+        }, 120);
+      });
+    }
+
+    const cmdInput = $("cmdSearchInput");
+    if (cmdInput) {
+      cmdInput.addEventListener("input", (e) => renderCmdResults(e.target.value));
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdPalette();
+      } else if (e.key === "Escape") {
+        closeModal("cmdModal");
+      }
+    });
+
+    const installBtn = $("installPwaBtn");
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        installBtn.classList.add("hidden");
+        if (choice?.outcome === "accepted") showToast("Kahani App installed!");
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installPwaBtn")?.classList.remove("hidden");
     });
 
     $("clearAllChatsBtn").addEventListener("click", () => {
@@ -862,12 +1110,15 @@ Another Character: "Realistic reaction."
 
     $("saveSettingsBtn").addEventListener("click", () => {
       settings.language = $("settingLanguage").value;
+      const fs = $("settingFontSize");
+      if (fs) settings.fontSize = fs.value || "medium";
       saveJSON(STORAGE_KEYS.settings, settings);
+      applyFontSize();
       if (activeStory) {
         $("chatSubtitle").textContent = `${activeStory.genre} • ${settings.language}`;
       }
       closeModal("settingsModal");
-      showToast(`Language set to ${settings.language}`);
+      showToast("Preferences saved!");
     });
 
     $("chatForm").addEventListener("submit", (e) => {
@@ -905,6 +1156,9 @@ Another Character: "Realistic reaction."
       if (!btn) return;
       const action = btn.dataset.action;
       if (action === "continue") sendMessage("Aage story continue karo.");
+      else if (action === "romantic") sendMessage("Scene mein thodi gehri romantic tension aur nazdeekiyan badhao.");
+      else if (action === "emotional") sendMessage("Is scene ko aur emotional aur heartfelt banao.");
+      else if (action === "savage") sendMessage("Ek bold, savage aur witty dialogue line se jawab do.");
       else if (action === "twist") sendMessage("Story mein ek unexpected plot twist daalo!");
       else if (action === "retry") regenerateLastReply();
       else if (action === "undo") undoLastTurn();
@@ -951,6 +1205,8 @@ Another Character: "Realistic reaction."
       const data = await res.json();
       if (Array.isArray(data.stories) && data.stories.length > 0) {
         remoteStories = data.stories;
+        renderGenreFilters();
+        renderContinueStrip();
         renderStoryGrid();
       }
       if (data.config && typeof data.config === "object") {
@@ -963,6 +1219,9 @@ Another Character: "Realistic reaction."
     } catch {}
   }
 
+  applyFontSize();
+  renderGenreFilters();
+  renderContinueStrip();
   renderStoryGrid();
   updateUIStatus();
   bindEvents();

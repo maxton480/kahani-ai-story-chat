@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -44,6 +44,19 @@
 
     <!-- HOME VIEW (100% clean, zero ads, zero popups!) -->
     <section class="view active" id="homeView">
+      <div class="home-search-row">
+        <input type="search" id="storySearchInput" placeholder="Search stories… (Ctrl+K)" autocomplete="off" />
+      </div>
+
+      <div class="filter-row" id="genreFilterRow" role="tablist" aria-label="Filter by genre"></div>
+
+      <div id="continueSection" class="continue-section hidden">
+        <div class="section-header">
+          <h3>Continue Reading</h3>
+        </div>
+        <div class="continue-strip" id="continueStrip"></div>
+      </div>
+
       <div class="section-header">
         <h3 id="storiesCountHeading">Story Worlds</h3>
       </div>
@@ -84,8 +97,11 @@
 
       <div class="quick-actions" id="quickActions">
         <button class="chip-btn" data-action="continue">Continue...</button>
+        <button class="chip-btn" data-action="romantic">Romantic</button>
+        <button class="chip-btn" data-action="emotional">Emotional</button>
+        <button class="chip-btn" data-action="savage">Savage</button>
         <button class="chip-btn" data-action="twist">Plot twist</button>
-        <button class="chip-btn" data-action="retry">Retry reply</button>
+        <button class="chip-btn" data-action="retry">Retry</button>
         <button class="chip-btn" data-action="undo">Undo</button>
       </div>
 
@@ -131,6 +147,17 @@
             <option value="Hindi">Hindi (Devanagari)</option>
           </select>
         </label>
+
+        <label>
+          Reading Text Size
+          <select id="settingFontSize">
+            <option value="small">Compact</option>
+            <option value="medium">Standard (Default)</option>
+            <option value="large">Large (Easy Read)</option>
+          </select>
+        </label>
+
+        <button class="btn-secondary full-width hidden" id="installPwaBtn">Install Kahani App</button>
 
         <button class="btn-primary full-width" id="saveSettingsBtn">Save Preferences</button>
 
@@ -205,8 +232,19 @@
     </div>
   </div>
 
+  <!-- Command Palette (Ctrl+K Quick Story Switcher) -->
+  <div class="modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card cmd-card">
+      <div class="cmd-input-wrap">
+        <input type="text" id="cmdSearchInput" placeholder="Jump to any story world…" autocomplete="off" />
+        <button class="icon-btn close-modal" data-close="cmdModal">&times;</button>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=27"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

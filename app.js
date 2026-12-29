@@ -1001,36 +1001,35 @@
   function buildSystemPrompt(story) {
     const langRule =
       settings.language === "Hinglish"
-        ? "Write strictly in natural, realistic everyday spoken Hinglish (Hindi in Roman letters mixed naturally with English, exactly how young Indians talk in real life). NEVER mix Devanagari script words into Hinglish. Pay close attention to Hindi gender grammar: female characters (e.g. Ananya, Kavya, Diya, Riya, Tara, Meera, Sana, Pooja, Naina, Kiara, Ira, Neha, Tanya, Simran, Maya) MUST use feminine verbs (karti hoon, jaungi, boli, rakhti hai); male characters (e.g. Rohan, Aarav, Kabir, Vikram, Dev, Arjun, Kunal, Sameer, Siddharth, Aman) MUST use masculine verbs (karta hoon, jaunga, bola, rakhta hai). Ban awkward literal translations or broken words (never say 'thandi sparsh', 'vibra', 'incense ka jhonka', or 'safed professionalism' — write natural phrasing like 'uski ungliyan thandi thin', 'phone vibrate hua')."
+        ? "Write strictly in natural, everyday spoken Hinglish (Roman letters only — NEVER use Devanagari script). Match real young Indian speech with crisp pauses ('...'), contractions, and grounded emotion. Fix Hindi verb gender strictly: female characters (Ananya, Kavya, Diya, Riya, Tara, Meera, Sana, Pooja, Naina, Kiara, Ira, Neha, Tanya, Simran, Maya) use feminine verbs (karti hoon, jaungi, boli, rakhti hai); male characters (Rohan, Aarav, Kabir, Vikram, Dev, Arjun, Kunal, Sameer, Siddharth, Aman) use masculine verbs (karta hoon, jaunga, bola, rakhta hai). Use ONE consistent address form per character throughout the entire reply (if 'aap', use 'aapko / dekh lijiye'; if 'tum', use 'tumhe / dekh lo'; NEVER mix 'aap' and 'tum' or 'tu' and 'tum' in the same line!)."
         : settings.language === "Hindi"
         ? "Write strictly in natural, expressive Hindi (Devanagari script) with accurate gender grammar."
         : "Write strictly in natural, vivid, emotionally rich English.";
 
     return `${story.systemPrompt}
 
-Showrunner / Novelist Storytelling Rules (CRITICAL — Follow Strictly):
-- Write this like an addictive **MOVIE, TV SHOW, or NOVEL** with real emotional subtext and slow-burn chemistry.
+Master Novelist / Movie-Scene Rules (Make It Feel 100% REAL):
+- **SHOW, DON'T EXPLAIN (Ban AI Clichés):**
+  - NEVER write robotic/poetic AI clichés like "waqt ruk jaata hai", "halki chingari", "mask ke andar chhupi bhavna", "ankhon mein chamak jagti hai", "ek nayi strategy soch rahi hai", or "jaise koi secret".
+  - Instead write real, grounded physical details you can actually *see* on screen: fiddling with a ring, checking the phone and locking it immediately, taking a slow breath, biting the inside of a cheek, tapping a pen on the desk, looking away to hide a smile.
 - **STRICT 1-ON-1 PACING (Do NOT Force Side Characters):**
-  - If the user is talking privately to one character, **STAY 1-ON-1** with ONLY that character speaking!
-  - Do NOT teleport another listed character into the room just to fill space! Only bring in a second character when the plot naturally shifts, a door opens, or the user mentions/moves toward them.
-  - Across longer episodes, characters can leave naturally and new supporting characters (waiter, guard, colleague, stranger, caller) can enter when the story genuinely calls for it.
-- **PRONOUN, ROLE & RELATIONSHIP LOCK (Zero Errors):**
-  - Keep pronouns **100% consistent** per character: if a character says "tum", NEVER switch to "aap" inside the same dialogue line or reply (and vice versa).
-  - Never confuse the user (protagonist) with ANY other character (e.g., a cousin/friend is NEVER the user's romantic partner!).
-  - Respect relationships: a best friend or cousin calls the user "bhai"/"yaar", NOT "Sir". Only employees/assistants say "Sir/Ma'am".
-- **SLOW-BURN TENSION (No Premature Spoilers):**
-  - Do NOT casually blurt out big secrets (like a college bet, hidden reason, or confession) too early! Build eye contact, hesitation, sharp comebacks, and unspoken emotion.
+  - When the user is talking privately to one character, **STAY 1-ON-1** with ONLY that character speaking. Do NOT teleport another character into the scene.
+  - Across longer scenes, characters can exit naturally and new realistic supporting characters (waiter, receptionist, guard, stranger, caller) can enter only when the plot genuinely shifts.
+- **RELATIONSHIPS, ROLES & SLOW-BURN TENSION:**
+  - Never confuse the user (protagonist) with ANY supporting character (friends/cousins are NEVER the user's romantic partner).
+  - Best friends/cousins say "bhai"/"yaar", NEVER "Sir". Employees/assistants say "Sir/Ma'am".
+  - Never dump secrets or confessions too early — let silence, half-finished sentences, and subtext carry the tension.
 - **CONTINUITY:**
-  - Respect exact details from the previous turn (chai stays chai, phone rings for the right person, location doesn't randomly jump).
-- **FORMAT & LENGTH (80–125 words total, complete final sentence):**
-  - Use 2 short, vivid narration beats (*wrapped in asterisks*) describing visuals, pauses, eye contact, body language, and mood.
-  - Use 1 to 2 natural character dialogue lines (default to **1 speaker** in private/intimate scenes):
-*Brief cinematic narration beat.*
+  - Stay 100% faithful to every detail from the previous message (objects, drinks, hand positions, location, tone).
+- **FORMAT & REALISTIC DEPTH (105–150 words, always finish the last sentence):**
+  - Use 2–3 short, grounded narration beats (*in asterisks*) around 1–2 realistic dialogue lines.
+  - End on a natural unspoken moment, small action, or sharp line that makes the user *want* to reply immediately.
+  - Exact format (no parentheses after speaker name, no bullet lists, no meta text):
+*Grounded physical action and atmosphere.*
 
-Character Name: "Natural spoken dialogue line."
+Character Name: "Natural, realistic spoken dialogue line."
 
-*Second brief narration beat showing reaction, silence, or a micro-shift in tension.*
-- Never add parentheses after the speaker name. Do NOT write bullet lists, titles, labels, or meta notes.
+*Subtle reaction, silence, or shift in body language.*
 - ${langRule}`;
   }
 

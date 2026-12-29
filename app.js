@@ -660,13 +660,24 @@
     if (el) el.classList.remove("open");
   }
 
+  function setActiveBottomNav(key) {
+    document.querySelectorAll("#bottomNav .bnav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.nav === key);
+    });
+  }
+
   function switchView(viewId) {
     if (viewId !== "chatView") stopSpeech();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     $(viewId).classList.add("active");
+    const nav = $("bottomNav");
+    if (nav) nav.classList.toggle("hidden", viewId === "chatView");
     if (viewId === "homeView") {
+      setActiveBottomNav("home");
       renderContinueStrip();
       renderStoryGrid();
+    } else if (viewId === "gamesView") {
+      setActiveBottomNav("games");
     }
   }
 
@@ -1218,6 +1229,30 @@ Character Name: "Natural, realistic spoken dialogue line."
   function bindEvents() {
     $("brandHomeBtn").addEventListener("click", () => switchView("homeView"));
     $("backToHomeBtn").addEventListener("click", () => switchView("homeView"));
+    $("gamesBackHomeBtn")?.addEventListener("click", () => switchView("homeView"));
+
+    $("bottomNav")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".bnav-btn");
+      if (!btn) return;
+      const target = btn.dataset.nav;
+      if (target === "home") {
+        switchView("homeView");
+        const hv = $("homeView");
+        if (hv) hv.scrollTop = 0;
+      } else if (target === "search") {
+        openCmdPalette();
+      } else if (target === "games") {
+        switchView("gamesView");
+      } else if (target === "pro") {
+        updateUIStatus();
+        openModal("proModal");
+      } else if (target === "profile") {
+        $("settingLanguage").value = settings.language || "Hinglish";
+        const fs = $("settingFontSize");
+        if (fs) fs.value = settings.fontSize || "medium";
+        openModal("settingsModal");
+      }
+    });
 
     $("signOutBtn").addEventListener("click", () => {
       if (!confirm("Sign out karna hai?")) return;

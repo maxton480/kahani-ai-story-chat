@@ -20,6 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=28" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" async defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -263,16 +264,8 @@
           </button>
         </div>
 
-        <div class="upi-box" id="upiBox">
-          <span class="upi-label">PAY VIA UPI (GPAY / PHONEPE / PAYTM)</span>
-          <div class="upi-id-row">
-            <code id="upiIdDisplay">Set UPI ID in Admin</code>
-            <button type="button" class="btn-secondary copy-upi-btn" id="copyUpiBtn">Copy</button>
-          </div>
-          <p class="field-note small" id="upiStepNote">Pay <strong id="selectedPriceText">₹30</strong> → Screenshot DM karo → Instant Unlock Code milega!</p>
-        </div>
-
-        <button class="btn-primary full-width" id="contactForProBtn">Send Payment Screenshot</button>
+        <button type="button" class="btn-primary full-width" id="razorpayPayBtn">Pay ₹30 Securely</button>
+        <p class="field-note small">UPI, GPay, PhonePe, Paytm, Cards • Instant Auto-Pro Unlock</p>
 
         <div class="divider"></div>
 
@@ -329,6 +322,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

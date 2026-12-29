@@ -1262,6 +1262,94 @@ Character Name: "Natural, realistic spoken dialogue line."
     el.style.height = Math.min(el.scrollHeight, 110) + "px";
   }
 
+  async function startRazorpayCheckout() {
+    if (!currentUser?.credential) {
+      updateAuthUI();
+      showToast("Pehle Google se sign in karo!");
+      return;
+    }
+    if (typeof window.Razorpay !== "function") {
+      showToast("Razorpay checkout load nahi hua — internet check karke refresh karo.");
+      return;
+    }
+    const btn = $("razorpayPayBtn");
+    const status = $("redeemStatus");
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = "Creating secure order...";
+
+    try {
+      const orderRes = await fetch(`${DEFAULT_PROXY_URL}/razorpay/create-order`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ plan: selectedPlan }),
+      });
+      const order = await orderRes.json().catch(() => ({}));
+      if (orderRes.status === 401) {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.user);
+        updateAuthUI();
+        return;
+      }
+      if (!orderRes.ok || !order.ok) {
+        const msg = order.error || "Razorpay abhi setup mode mein hai.";
+        if (status) status.textContent = msg;
+        showToast(msg);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency || "INR",
+        name: "Kahani",
+        description: order.label || "Kahani Pro",
+        order_id: order.orderId,
+        prefill: {
+          name: order.name || currentUser.name || "",
+          email: order.email || currentUser.email || "",
+        },
+        theme: { color: "#0a0a0a" },
+        handler: async (resp) => {
+          if (status) status.textContent = "Verifying payment securely...";
+          try {
+            const vRes = await fetch(`${DEFAULT_PROXY_URL}/razorpay/verify`, {
+              method: "POST",
+              headers: authHeaders({ "Content-Type": "application/json" }),
+              body: JSON.stringify({
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const vData = await vRes.json().catch(() => ({}));
+            if (!vRes.ok || !vData.ok) {
+              if (status) status.textContent = vData.error || "Payment verification failed.";
+              showToast(vData.error || "Verification failed.");
+              return;
+            }
+            if (vData.quota) applyServerQuota(vData.quota);
+            if (status) status.textContent = "Kahani Pro Active! Unlimited messages unlocked.";
+            showToast("Kahani Pro Activated!");
+            setTimeout(() => closeModal("proModal"), 900);
+          } catch {
+            if (status) status.textContent = "Verification network error — contact support with payment ID.";
+            showToast("Connection error.");
+          }
+        },
+      });
+      rzp.on("payment.failed", () => {
+        if (status) status.textContent = "Payment cancelled or failed — retry anytime.";
+        showToast("Payment failed.");
+      });
+      rzp.open();
+    } catch {
+      if (status) status.textContent = "Network error — please try again.";
+      showToast("Connection failed.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function redeemProCode(code) {
     const cleaned = String(code || "").trim().toUpperCase();
     if (!cleaned) {
@@ -1429,7 +1517,7 @@ Character Name: "Natural, realistic spoken dialogue line."
       }
     });
 
-    $("copyUpiBtn").addEventListener("click", async () => {
+    $("copyUpiBtn")?.addEventListener("click", async () => {
       if (!monetizationConfig.upiId) {
         showToast("UPI ID abhi set nahi hui hai.");
         return;
@@ -1442,7 +1530,7 @@ Character Name: "Natural, realistic spoken dialogue line."
       }
     });
 
-    $("contactForProBtn").addEventListener("click", () => {
+    $("contactForProBtn")?.addEventListener("click", () => {
       const url = (monetizationConfig.contactUrl || "").trim();
       if (url.startsWith("http")) {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -1461,7 +1549,11 @@ Character Name: "Natural, realistic spoken dialogue line."
       });
       const priceEl = $("selectedPriceText");
       if (priceEl) priceEl.textContent = selectedPlan === "yearly" ? "₹299" : "₹30";
+      const payBtn = $("razorpayPayBtn");
+      if (payBtn) payBtn.textContent = selectedPlan === "yearly" ? "Pay ₹299 Securely" : "Pay ₹30 Securely";
     });
+
+    $("razorpayPayBtn")?.addEventListener("click", () => startRazorpayCheckout());
 
     $("commentForm")?.addEventListener("submit", (e) => {
       e.preventDefault();

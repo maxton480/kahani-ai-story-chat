@@ -2393,3 +2393,60 @@ select,
   align-self: flex-start;
   margin-top: 6px;
 }
+
+/* Mobile-First Tight Screen Polish (v39) */
+.app-shell {
+  max-width: 460px;
+}
+
+.topbar {
+  padding: 11px 14px;
+}
+
+.brand h1 {
+  font-size: 21px;
+}
+
+#homeView {
+  padding: 10px 14px 22px;
+  gap: 14px;
+}
+
+.filter-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 15px;
+  padding: 2px 0 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10.5px;
+}
+
+.continue-card {
+  flex: 0 0 190px;
+}
+
+.story-grid {
+  gap: 18px 11px;
+}
+
+.story-meta-bottom p {
+  font-size: 11px;
+}
+
+@media (max-width: 460px) {
+  .app-shell {
+    border-left: none;
+    border-right: none;
+  }
+}

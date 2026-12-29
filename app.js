@@ -1267,7 +1267,7 @@ Character Name: "Natural, realistic spoken dialogue line."
       showToast("Signed out.");
     });
 
-    $("openSettingsBtn").addEventListener("click", () => {
+    $("openSettingsBtn")?.addEventListener("click", () => {
       $("settingLanguage").value = settings.language || "Hinglish";
       const fs = $("settingFontSize");
       if (fs) fs.value = settings.fontSize || "medium";

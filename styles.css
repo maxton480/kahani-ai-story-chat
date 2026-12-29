@@ -1685,3 +1685,582 @@ body.font-large .narration-block { font-size: 14.5px; line-height: 1.6; }
   padding: 9px 16px;
   border-radius: 999px;
 }
+
+/* =====================================================================
+   EDITORIAL ANTI-SLOP REDESIGN — A24 / MUBI / Literary Print Aesthetic
+   Flat matte obsidian, warm paper-white ink, Newsreader serif, sharp rules
+   ===================================================================== */
+:root {
+  --bg: #0a0a0a;
+  --bg-soft: #0e0e0e;
+  --surface: #111111;
+  --surface-2: #181818;
+  --surface-hover: #1f1f1f;
+  --border: rgba(245, 242, 236, 0.12);
+  --border-strong: rgba(245, 242, 236, 0.34);
+  --text: #f5f2ec;
+  --text-soft: #dedad2;
+  --muted: #8c8880;
+  --dim: #5e5b55;
+  --narration: #96928b;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  scrollbar-color: #2c2b29 #0a0a0a;
+}
+
+*::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2c2b29;
+  border-radius: 0;
+}
+
+html, body {
+  background: #0a0a0a;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.app-shell {
+  max-width: 560px;
+  background: #0a0a0a;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* Minimal Editorial Masthead */
+.topbar {
+  padding: 14px 18px;
+  background: #0a0a0a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  gap: 11px;
+}
+
+.brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.brand h1 {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--text);
+}
+
+.brand-sub {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.energy-pill {
+  padding: 5px 9px;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.energy-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--text);
+  box-shadow: none;
+}
+
+.pro-pill {
+  padding: 5px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: #0a0a0a;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  box-shadow: none;
+}
+
+.pro-pill:hover {
+  background: #dcd8cf;
+  border-color: #dcd8cf;
+  box-shadow: none;
+}
+
+.icon-btn {
+  border-radius: 2px;
+  color: var(--text-soft);
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+/* Home Flow */
+#homeView {
+  padding: 16px 18px 28px;
+  gap: 20px;
+}
+
+/* Minimal Hairline Search Input */
+.home-search-row input {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  padding: 9px 2px;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+}
+
+.home-search-row input::placeholder {
+  color: var(--dim);
+  font-style: italic;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.home-search-row input:focus {
+  border-bottom-color: var(--text);
+  box-shadow: none;
+}
+
+/* Underlined Editorial Genre Tabs (No Puffy Pills!) */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-pill {
+  padding: 4px 0 6px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.filter-pill:hover {
+  color: var(--text);
+  border-bottom-color: rgba(245, 242, 236, 0.35);
+}
+
+.filter-pill.active {
+  background: transparent;
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+/* Section Headers — Quiet Editorial Typography */
+.section-header {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.section-header h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* Continue Reading — Minimal Horizontal Bookmarks */
+.continue-card {
+  flex: 0 0 210px;
+  padding: 7px 10px 7px 7px;
+  border-radius: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.continue-card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.continue-thumb {
+  width: 34px;
+  height: 46px;
+  border-radius: 1px;
+  border: none;
+}
+
+.continue-info strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.continue-info span {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Frameless Film-Poster Story Grid */
+.story-grid {
+  gap: 22px 14px;
+}
+
+.story-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  transition: opacity 0.2s ease;
+}
+
+.story-card:hover {
+  background: transparent;
+  border-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.cover-wrap {
+  border-radius: 3px;
+  border: 1px solid rgba(245, 242, 236, 0.09);
+  background: #141414;
+}
+
+.story-card:hover .cover-wrap img {
+  transform: scale(1.03);
+}
+
+.genre-tag {
+  top: 0;
+  left: 0;
+  border-radius: 0 0 2px 0;
+  border: none;
+  border-right: 1px solid rgba(245, 242, 236, 0.16);
+  border-bottom: 1px solid rgba(245, 242, 236, 0.16);
+  background: rgba(10, 10, 10, 0.86);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 4px 7px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.story-meta-bottom {
+  padding: 9px 0 6px;
+  border-top: none;
+}
+
+.story-meta-bottom p {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Ultra-Clean Minimal Social Strip (No Nested Bubble Borders) */
+.card-social-bar {
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+}
+
+.social-left {
+  gap: 10px;
+}
+
+.social-btn {
+  padding: 2px 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.social-btn:hover {
+  color: var(--text);
+}
+
+.social-btn.liked {
+  background: transparent;
+  color: var(--text);
+  border: none;
+  font-weight: 600;
+}
+
+.social-users {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+/* Chat View — Literary Screenplay Format */
+.chat-header {
+  padding: 11px 14px;
+  background: #0a0a0a;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-cover-thumb {
+  width: 30px;
+  height: 40px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.chat-meta h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.chat-meta span {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.story-intro-text {
+  padding: 4px 2px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.story-intro-text p {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.55;
+  color: #b5b1a8;
+}
+
+.msg.user {
+  border-radius: 2px;
+  background: var(--text);
+  color: #0a0a0a;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  padding: 10px 14px;
+}
+
+.msg.ai {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid rgba(245, 242, 236, 0.06);
+}
+
+.narration-block {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.58;
+  color: var(--narration);
+}
+
+.dialogue-block {
+  border-left: 1.5px solid var(--text);
+  padding-left: 13px;
+  background: transparent;
+}
+
+.speaker-name {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text);
+}
+
+.speaker-line {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.56;
+}
+
+.msg-actions {
+  border-top: none;
+  padding-top: 4px;
+  gap: 14px;
+}
+
+.msg-action-btn {
+  padding: 2px 0;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.msg-action-btn:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.msg-action-btn.playing {
+  background: transparent;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Quick Actions — Quiet Horizontal Text Row */
+.quick-actions {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: #0a0a0a;
+  gap: 14px;
+}
+
+.chip-btn {
+  padding: 3px 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.chip-btn:hover {
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
+}
+
+/* Composer */
+.chat-composer {
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--border);
+  background: #0a0a0a;
+}
+
+.chat-composer textarea {
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chat-composer textarea:focus {
+  border-color: var(--text);
+}
+
+.send-btn {
+  border-radius: 2px;
+  background: var(--text);
+  color: #0a0a0a;
+}
+
+/* Sharp Architectural Modals, Buttons & Auth Gate */
+.modal-card,
+.auth-card {
+  border-radius: 4px;
+  background: #0f0f0f;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.modal-header h3,
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.btn-primary,
+.btn-secondary,
+.plan-card,
+.upi-box,
+.comment-item,
+.comment-form input,
+.comment-submit-btn,
+.redeem-form input,
+select,
+.user-profile-box {
+  border-radius: 2px;
+}
+
+.btn-primary {
+  background: var(--text);
+  color: #0a0a0a;
+  border-color: var(--text);
+}
+
+.plan-card.active-plan {
+  border-color: var(--text);
+  background: var(--surface-2);
+}
+
+.toast {
+  border-radius: 2px;
+  background: var(--text);
+  color: #0a0a0a;
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.legal-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}

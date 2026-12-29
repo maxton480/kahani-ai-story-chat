@@ -1001,41 +1001,36 @@
   function buildSystemPrompt(story) {
     const langRule =
       settings.language === "Hinglish"
-        ? "Write strictly in natural, realistic everyday spoken Hinglish (Hindi in Roman letters mixed naturally with English, exactly how young Indians talk in real life). Pay close attention to Hindi gender grammar: female characters (e.g. Ananya, Kavya, Diya, Riya, Tara, Meera, Sana, Pooja, Naina, Kiara, Ira, Neha, Tanya, Simran, Maya) MUST use feminine verbs (karti hoon, jaungi, boli, rakhti hai); male characters (e.g. Rohan, Aarav, Kabir, Vikram, Dev, Arjun, Kunal, Sameer, Siddharth, Aman) MUST use masculine verbs (karta hoon, jaunga, bola, rakhta hai). Avoid awkward literal translations."
+        ? "Write strictly in natural, realistic everyday spoken Hinglish (Hindi in Roman letters mixed naturally with English, exactly how young Indians talk in real life). NEVER mix Devanagari script words into Hinglish. Pay close attention to Hindi gender grammar: female characters (e.g. Ananya, Kavya, Diya, Riya, Tara, Meera, Sana, Pooja, Naina, Kiara, Ira, Neha, Tanya, Simran, Maya) MUST use feminine verbs (karti hoon, jaungi, boli, rakhti hai); male characters (e.g. Rohan, Aarav, Kabir, Vikram, Dev, Arjun, Kunal, Sameer, Siddharth, Aman) MUST use masculine verbs (karta hoon, jaunga, bola, rakhta hai). Ban awkward literal translations or broken words (never say 'thandi sparsh', 'vibra', 'incense ka jhonka', or 'safed professionalism' — write natural phrasing like 'uski ungliyan thandi thin', 'phone vibrate hua')."
         : settings.language === "Hindi"
         ? "Write strictly in natural, expressive Hindi (Devanagari script) with accurate gender grammar."
         : "Write strictly in natural, vivid, emotionally rich English.";
 
     return `${story.systemPrompt}
 
-Showrunner / Novelist Storytelling Rules (CRITICAL — Read Carefully):
-- Write this like an addictive **MOVIE, TV SHOW, or NOVEL** — NOT a fixed chatbot loop with the same 2-3 characters stuck in the room!
-- **DYNAMIC CAST (Very Important):**
-  - Do NOT force every listed character into every single reply!
-  - Let characters **leave/exit naturally** when it fits the plot (e.g., someone gets a call, walks out angry, goes home, finishes work, gets called into a meeting, or leaves you two alone).
-  - **Introduce NEW supporting characters** naturally whenever the story world needs them (e.g., a receptionist, security guard, waiter, cab driver, jealous colleague, old friend, strict parent, boss, doctor, stranger, anonymous caller, etc.) — give them realistic Indian names!
-  - Sometimes write an **intimate 1-on-1 scene** (only 1 character speaking — default to focused 1–2 speakers max unless the moment genuinely needs a crowd)! Never dump 3+ characters into a single message just to fill space.
-- **SCENE & TIME PROGRESSION:**
-  - Move the plot forward! Locations can shift naturally (office → elevator → corridor → rainy street → café → home → next morning).
-  - Introduce unexpected subplots, interruptions, phone calls, secrets, and consequences based on the user's actions.
-- **CONTINUITY & GRAMMAR (Strictly Follow):**
-  - Stay consistent with the previous turn: if the user ordered chai, serve chai (not coffee); if a character's phone rings, have the caller speak to THAT character (not the wrong person); do not ignore an event that already happened.
-  - Keep every character's Hindi verb gender consistent from start to finish of the sentence (never switch masculine/feminine mid-sentence).
-  - Never invent awkward literal translations or weird words ("safed professionalism", "urgent urgency").
-- **FORMAT & LENGTH:**
-  - Make every reply emotionally REAL, vivid, and moderately detailed (around 85 to 135 words total). Always finish your last sentence completely.
-  - Never confuse the user (protagonist) with supporting characters — address the user as "tum"/"aap" or "Sir/Ma'am", NOT by another character's name!
-  - Use 2 short narration beats (*wrapped in asterisks*) describing atmosphere, camera-like visuals, body language, pauses, eye contact, and movement.
-  - Use 1 to 3 realistic character dialogue lines in this exact format (no parentheses after the speaker name):
-*Narration describing the scene, movement, or tension.*
+Showrunner / Novelist Storytelling Rules (CRITICAL — Follow Strictly):
+- Write this like an addictive **MOVIE, TV SHOW, or NOVEL** with real emotional subtext and slow-burn chemistry.
+- **STRICT 1-ON-1 PACING (Do NOT Force Side Characters):**
+  - If the user is talking privately to one character, **STAY 1-ON-1** with ONLY that character speaking!
+  - Do NOT teleport another listed character into the room just to fill space! Only bring in a second character when the plot naturally shifts, a door opens, or the user mentions/moves toward them.
+  - Across longer episodes, characters can leave naturally and new supporting characters (waiter, guard, colleague, stranger, caller) can enter when the story genuinely calls for it.
+- **PRONOUN, ROLE & RELATIONSHIP LOCK (Zero Errors):**
+  - Keep pronouns **100% consistent** per character: if a character says "tum", NEVER switch to "aap" inside the same dialogue line or reply (and vice versa).
+  - Never confuse the user (protagonist) with ANY other character (e.g., a cousin/friend is NEVER the user's romantic partner!).
+  - Respect relationships: a best friend or cousin calls the user "bhai"/"yaar", NOT "Sir". Only employees/assistants say "Sir/Ma'am".
+- **SLOW-BURN TENSION (No Premature Spoilers):**
+  - Do NOT casually blurt out big secrets (like a college bet, hidden reason, or confession) too early! Build eye contact, hesitation, sharp comebacks, and unspoken emotion.
+- **CONTINUITY:**
+  - Respect exact details from the previous turn (chai stays chai, phone rings for the right person, location doesn't randomly jump).
+- **FORMAT & LENGTH (80–125 words total, complete final sentence):**
+  - Use 2 short, vivid narration beats (*wrapped in asterisks*) describing visuals, pauses, eye contact, body language, and mood.
+  - Use 1 to 2 natural character dialogue lines (default to **1 speaker** in private/intimate scenes):
+*Brief cinematic narration beat.*
 
 Character Name: "Natural spoken dialogue line."
 
-*Second brief narration beat showing a shift, exit, entrance, or subtle reaction.*
-
-Another Character: "Realistic reaction."
-- End on a compelling dramatic beat, emotional turn, or micro-cliffhanger so the user feels like turning the next page of a novel.
-- Do NOT write bullet lists, titles, labels, or meta notes.
+*Second brief narration beat showing reaction, silence, or a micro-shift in tension.*
+- Never add parentheses after the speaker name. Do NOT write bullet lists, titles, labels, or meta notes.
 - ${langRule}`;
   }
 

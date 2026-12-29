@@ -245,6 +245,45 @@
     return `${Math.floor(diff / 86400)}d ago`;
   }
 
+  function authHeaders(extra = {}) {
+    const h = { ...extra };
+    if (currentUser?.credential) {
+      h.Authorization = `Bearer ${currentUser.credential}`;
+    }
+    return h;
+  }
+
+  function applyServerQuota(q) {
+    if (!q || typeof q !== "object") return;
+    settings.isPro = Boolean(q.isPro);
+    settings.proExpiresAt = Number(q.proExpiresAt || 0);
+    saveJSON(STORAGE_KEYS.settings, settings);
+    if (!settings.isPro && typeof q.remaining === "number") {
+      quota = { date: q.date || todayStr(), remaining: Math.max(0, q.remaining) };
+      saveJSON(STORAGE_KEYS.quota, quota);
+    }
+    updateUIStatus();
+  }
+
+  async function syncServerAccount() {
+    if (!currentUser?.credential) return;
+    try {
+      const res = await fetch(`${DEFAULT_PROXY_URL}/me`, {
+        method: "GET",
+        headers: authHeaders(),
+      });
+      if (res.status === 401) {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.user);
+        updateAuthUI();
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.quota) applyServerQuota(data.quota);
+    } catch {}
+  }
+
   async function loadStoryStats() {
     try {
       const uid = encodeURIComponent(getViewerId());
@@ -262,7 +301,7 @@
     try {
       const res = await fetch(`${DEFAULT_PROXY_URL}/story/${encodeURIComponent(storyId)}/view`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ userId: getViewerId() }),
       });
       if (!res.ok) return;
@@ -289,9 +328,15 @@
     try {
       const res = await fetch(`${DEFAULT_PROXY_URL}/story/${encodeURIComponent(storyId)}/like`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ userId: getViewerId() }),
       });
+      if (res.status === 401) {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.user);
+        updateAuthUI();
+        throw new Error("auth");
+      }
       if (!res.ok) throw new Error("fail");
       const data = await res.json();
       storyStats[storyId] = {
@@ -364,8 +409,8 @@
         `${DEFAULT_PROXY_URL}/story/${encodeURIComponent(activeCommentsStoryId)}/comment`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ author, text: cleaned }),
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ text: cleaned }),
         }
       );
       const data = await res.json();
@@ -507,7 +552,7 @@
 
   function loadValidUser() {
     const saved = loadJSON(STORAGE_KEYS.user, null);
-    if (!saved || !saved.email) return null;
+    if (!saved || !saved.email || !saved.credential) return null;
     if (saved.exp && Date.now() > saved.exp * 1000) {
       localStorage.removeItem(STORAGE_KEYS.user);
       return null;
@@ -539,11 +584,13 @@
       name: payload.name || payload.email.split("@")[0],
       email: payload.email,
       picture: payload.picture || "",
-      exp: payload.exp || Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
+      credential: response.credential,
+      exp: payload.exp || Math.floor(Date.now() / 1000) + 60 * 60,
     };
     saveJSON(STORAGE_KEYS.user, currentUser);
     $("authError").textContent = "";
     updateAuthUI();
+    syncServerAccount();
     loadStoryStats();
     showToast(`Welcome, ${currentUser.name}!`);
   }
@@ -1061,29 +1108,59 @@ Character Name: "Natural, realistic spoken dialogue line."
     return "";
   }
 
+  function safeUrl(url) {
+    const s = String(url || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
   async function callAI(history, story) {
     const messages = [
       { role: "system", content: buildSystemPrompt(story) },
       ...history.slice(-10).map((m) => ({
         role: m.role === "user" ? "user" : "assistant",
-        content: m.content,
+        content: String(m.content || "").slice(0, 1500),
       })),
     ];
 
     // Production Cloudflare Worker Proxy (keys stay 100% hidden on server)
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetch(DEFAULT_PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: DEFAULT_MODEL, messages }),
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Please wait a moment and try again (${res.status}). ${errText.slice(0, 60)}`);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const res = await fetch(DEFAULT_PROXY_URL, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ model: DEFAULT_MODEL, messages }),
+          signal: controller.signal,
+        });
+        if (res.status === 401) {
+          currentUser = null;
+          localStorage.removeItem(STORAGE_KEYS.user);
+          updateAuthUI();
+          throw new Error("Session expired — Google se dobara sign in karo.");
+        }
+        if (res.status === 403) {
+          const d = await res.json().catch(() => ({}));
+          if (d.quota) applyServerQuota(d.quota);
+          openModal("proModal");
+          throw new Error(d.error || "Aaj ke 10 free messages khatam! Pro lo.");
+        }
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Please wait a moment and try again (${res.status}). ${errText.slice(0, 60)}`);
+        }
+        const data = await res.json();
+        if (data.quota) applyServerQuota(data.quota);
+        const reply = extractReplyText(data);
+        if (reply) return reply;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("Reply slow ho gaya — Retry dabao!");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeout);
       }
-      const data = await res.json();
-      const reply = extractReplyText(data);
-      if (reply) return reply;
     }
     throw new Error("Reply nahi aa paaya. Retry karo.");
   }
@@ -1198,22 +1275,30 @@ Character Name: "Natural, realistic spoken dialogue line."
     try {
       const res = await fetch(`${DEFAULT_PROXY_URL}/redeem-code`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code: cleaned,
-          email: currentUser?.email || "guest",
-        }),
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ code: cleaned }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        status.textContent = "Please sign in with Google first.";
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.user);
+        updateAuthUI();
+        return;
+      }
       if (!res.ok || !data.ok) {
         status.textContent = data.error || "Invalid or already used code.";
         showToast(data.error || "Invalid code.");
         return;
       }
-      settings.isPro = true;
-      settings.proExpiresAt = data.expiresAt || Date.now() + 30 * 24 * 60 * 60 * 1000;
-      saveJSON(STORAGE_KEYS.settings, settings);
-      updateUIStatus();
+      if (data.quota) {
+        applyServerQuota(data.quota);
+      } else {
+        settings.isPro = true;
+        settings.proExpiresAt = data.expiresAt || Date.now() + 30 * 24 * 60 * 60 * 1000;
+        saveJSON(STORAGE_KEYS.settings, settings);
+        updateUIStatus();
+      }
       $("unlockCodeInput").value = "";
       status.textContent = "Kahani Pro active! Unlimited messages unlocked.";
       showToast("Kahani Pro Activated!");
@@ -1517,6 +1602,7 @@ Character Name: "Natural, realistic spoken dialogue line."
   bindEvents();
   registerSW();
   updateAuthUI();
+  syncServerAccount();
   loadRemoteStoriesAndConfig();
   loadStoryStats();
 })();

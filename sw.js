@@ -1,5 +1,5 @@
-const CACHE_NAME = "kahani-shell-v44";
-const ASSETS = ["./", "./index.html", "./styles.css?v=28", "./app.js?v=40", "./privacy.html", "./terms.html", "./logo.jpg", "./manifest.json"];
+const CACHE_NAME = "kahani-shell-v45";
+const ASSETS = ["./", "./index.html", "./styles.css?v=28", "./app.js?v=41", "./privacy.html", "./terms.html", "./logo.jpg", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

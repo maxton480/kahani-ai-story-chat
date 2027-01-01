@@ -2268,7 +2268,7 @@ select,
 /* Editorial Bottom Navigation Bar */
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   flex-shrink: 0;
   background: #0a0a0a;
   border-top: 1px solid var(--border);

@@ -763,8 +763,6 @@
       setActiveBottomNav("home");
       renderContinueStrip();
       renderStoryGrid();
-    } else if (viewId === "gamesView") {
-      setActiveBottomNav("games");
     }
   }
 
@@ -1442,7 +1440,6 @@ Character Name: "Natural, realistic spoken dialogue line."
   function bindEvents() {
     $("brandHomeBtn").addEventListener("click", () => switchView("homeView"));
     $("backToHomeBtn").addEventListener("click", () => switchView("homeView"));
-    $("gamesBackHomeBtn")?.addEventListener("click", () => switchView("homeView"));
 
     $("bottomNav")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".bnav-btn");
@@ -1454,8 +1451,6 @@ Character Name: "Natural, realistic spoken dialogue line."
         if (hv) hv.scrollTop = 0;
       } else if (target === "search") {
         openCmdPalette();
-      } else if (target === "games") {
-        switchView("gamesView");
       } else if (target === "pro") {
         updateUIStatus();
         openModal("proModal");

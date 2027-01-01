@@ -1,18 +1,33 @@
 {
-  "name": "Kahani AI Story Chat",
+  "id": "/kahani-ai-story-chat/",
+  "name": "Kahani — AI Story Worlds",
   "short_name": "Kahani",
-  "description": "Apni pasand ki Hinglish AI stories, romance, mystery aur roleplay chat.",
+  "description": "Interactive Hinglish multi-character AI story worlds, romance, drama & thriller chats.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "orientation": "portrait",
+  "categories": ["entertainment", "books"],
   "icons": [
     {
-      "src": "logo.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
